@@ -1,4 +1,4 @@
-var CACHE='qingzi-workbench-v4';
+var CACHE='qingzi-workbench-v6';
 var ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon.svg'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
