@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no,email=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>晴子的工作台 · AI数字员工</title>
+<style>
+:root{
+  --navy950:#000000; --navy900:#0a0a0a; --navy850:#101010; --navy800:#151515;
+  --navy700:#1c1c1c; --navy600:#242424; --navy500:#303030; --navy400:#4a4a4a;
+  --navy300:#8a8a8a; --navy200:#b8b8b8;
+  --gold700:#a85a00; --gold600:#cc6a00; --gold500:#ff8c1a; --gold400:#ffa845; --gold300:#ffd199;
+  --bg:var(--navy950); --surface:var(--navy850); --surface2:var(--navy800);
+  --text:#f0f0f0; --text2:#bcbcbc; --muted:#8a8a8a;
+  --line:rgba(255,140,26,.16); --line2:rgba(130,130,130,.09);
+  --danger:#ff7a6b; --success:#4ade80; --warn:var(--gold400);
+  --shadow:0 2px 4px rgba(0,0,0,.24),0 14px 36px rgba(0,0,0,.3);
+  --radius:15px;
+  --serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(ellipse 900px 520px at 82% -8%,rgba(255,140,26,.09),transparent 62%),
+    radial-gradient(ellipse 760px 620px at -12% 38%,rgba(45,32,12,.45),transparent 66%),
+    linear-gradient(180deg,#050505 0%,#000000 55%,#030303 100%);
+  background-attachment:fixed;
+  color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,140,26,.05) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 68%);
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 68%);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+button,input,textarea,select{font-family:inherit;font-size:16px}
+button{cursor:pointer;border:none;background:none;color:inherit}
+svg{display:block;flex:none}
+h1,h2,h3,.brand h1,.emp-hero h2,.card-h h3,.workbench h4{font-family:var(--serif);letter-spacing:.4px}
+
+/* ===== header ===== */
+.top{position:relative;overflow:hidden;padding:24px 0 78px;border-bottom:1px solid rgba(255,140,26,.42);
+  background:linear-gradient(115deg,#000000 0%,#0d0d0d 46%,#1a1206 100%);
+  box-shadow:inset 0 -1px 0 rgba(255,140,26,.14),0 18px 44px rgba(0,0,0,.34)}
+.top::after{content:"";position:absolute;width:480px;height:480px;border-radius:50%;right:-150px;top:-290px;
+  border:1px solid rgba(255,140,26,.16);
+  background:radial-gradient(circle,rgba(255,140,26,.1),transparent 68%);
+  box-shadow:0 0 0 64px rgba(255,140,26,.025),0 0 0 130px rgba(255,140,26,.018)}
+.top::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;left:-110px;bottom:-200px;
+  border:1px solid rgba(140,140,140,.09)}
+.top .wrap{position:relative;z-index:2}
+.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-logo{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,var(--gold300),var(--gold600));color:var(--navy950);
+  border:1px solid rgba(255,255,255,.3);box-shadow:0 6px 20px rgba(255,140,26,.26)}
+.brand h1{font-size:23px;margin:0;font-weight:700;letter-spacing:1px;color:#ffffff}
+.brand p{margin:2px 0 0;font-size:11.5px;color:var(--gold400);letter-spacing:1.4px;text-transform:uppercase}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:8px;font-size:12.5px;
+  min-height:40px;color:var(--gold300);background:rgba(255,140,26,.06);border:1px solid rgba(255,140,26,.26);transition:.18s}
+.tbtn:hover{background:rgba(255,140,26,.16);border-color:var(--gold400);color:#fff}
+.tbtn.danger:hover{background:rgba(255,122,107,.18);border-color:var(--danger);color:#fff}
+.store-badge{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:20px;font-size:11.5px;
+  color:var(--gold300);background:rgba(255,140,26,.07);border:1px solid rgba(255,140,26,.2);letter-spacing:.3px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.16)}
+.hero-line{margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hero-line h2{font-size:20px;margin:0 0 3px;font-weight:600;color:#fafafa}
+.hero-line span{font-size:12.5px;color:var(--navy300);letter-spacing:.3px}
+.avatar-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip-avatar{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:22px;font-size:11.5px;
+  color:#d8d8d8;background:rgba(120,120,120,.09);border:1px solid rgba(255,140,26,.18);cursor:pointer;transition:.18s}
+.chip-avatar:hover{background:rgba(255,140,26,.14);border-color:var(--gold500)}
+.chip-avatar .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--gold300),var(--gold600));color:var(--navy950)}
+
+/* ===== tabs ===== */
+.tabs{display:flex;gap:5px;padding:6px;border-radius:12px;margin-top:-48px;position:relative;z-index:4;
+  overflow-x:auto;scrollbar-width:none;
+  background:linear-gradient(160deg,rgba(20,20,20,.98),rgba(12,12,12,.98));
+  border:1px solid rgba(255,140,26,.24);box-shadow:0 12px 36px rgba(0,0,0,.42)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:12px 12px;border-radius:8px;font-size:13px;font-weight:650;color:var(--navy300);
+  white-space:nowrap;transition:.18s;min-height:46px}
+.tab:hover{background:rgba(120,120,120,.1);color:var(--text)}
+.tab.on{background:linear-gradient(135deg,var(--gold500),var(--gold700));color:#000000;
+  box-shadow:0 5px 18px rgba(255,140,26,.28)}
+.tab.on svg{color:#000000}
+main{padding:22px 0 40px;position:relative;z-index:1}
+.view{display:none}
+.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.on .card{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.view.on .card:nth-child(1){animation-delay:.02s}
+.view.on .card:nth-child(2){animation-delay:.06s}
+.view.on .card:nth-child(3){animation-delay:.1s}
+.view.on .card:nth-child(4){animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===== common ===== */
+.card{position:relative;background:linear-gradient(158deg,rgba(26,26,26,.9),rgba(14,14,14,.94));
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px;
+  border:1px solid rgba(255,140,26,.14);transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgba(255,140,26,.25)}
+.card::before{content:"";position:absolute;top:0;left:24px;width:48px;height:2px;
+  background:linear-gradient(90deg,var(--gold500),transparent);border-radius:2px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.card-h h3{margin:0;font-size:16px;font-weight:700;color:#f5f5f5}
+.card-h .sub{font-size:11.5px;color:var(--muted);margin-left:auto;letter-spacing:.2px}
+.ico-box{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:rgba(255,140,26,.1);color:var(--gold400);border:1px solid rgba(255,140,26,.2)}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600;line-height:20px}
+.notice{background:rgba(255,140,26,.07);border:1px solid rgba(255,140,26,.24);border-left:3px solid var(--gold500);
+  color:#ffcf99;border-radius:9px;padding:11px 14px;font-size:12px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.65}
+.btn{border-radius:9px;padding:10px 16px;font-weight:650;font-size:13.5px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s;letter-spacing:.2px}
+.btn-primary{background:linear-gradient(135deg,var(--navy600),var(--navy700));color:#f8f8f8;border:1px solid rgba(140,140,140,.24)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--navy500),var(--navy600));border-color:var(--gold500)}
+.btn-gold{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--gold300),var(--gold600));color:#000000;border:1px solid var(--gold300)}
+.btn-gold::after{content:"";position:absolute;top:0;left:-70%;width:38%;height:100%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transition:.65s}
+.btn-gold:hover::after{left:130%}
+.btn-ghost{background:rgba(120,120,120,.06);border:1px solid rgba(140,140,140,.2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--gold500);color:var(--gold300)}
+.btn-sm{min-height:38px;padding:8px 13px;font-size:12.5px}
+.empty{text-align:center;padding:30px 16px;color:var(--muted);font-size:12.5px}
+.empty svg{margin:0 auto 10px;opacity:.5}
+
+/* ===== today ===== */
+.today-card{border-left:3px solid var(--gold500)}
+.todo-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line2)}
+.todo-item:last-child{border-bottom:none}
+.todo-check{width:22px;height:22px;border:2px solid var(--navy400);border-radius:7px;flex:none;margin-top:2px;
+  display:grid;place-items:center;transition:.15s;background:rgba(0,0,0,.4)}
+.todo-check:hover{border-color:var(--gold500)}
+.todo-body{flex:1;min-width:0}
+.todo-title{font-weight:620;font-size:13.5px;word-break:break-word;color:#ececec}
+.todo-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.todo-meta .pill{background:rgba(255,140,26,.11)!important;color:var(--gold400)!important;
+  border:1px solid rgba(255,140,26,.22);font-size:10.5px}
+.overdue{color:var(--danger);font-weight:700}
+.todo-ops{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mini-btn{border:1px solid rgba(140,140,140,.18);border-radius:7px;padding:5px 9px;font-size:11.5px;
+  color:var(--text2);background:rgba(120,120,120,.05);min-height:32px;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.mini-btn:hover{border-color:var(--gold500);color:var(--gold300)}
+.mini-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+.add-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.add-row input,.add-row select{border:1px solid rgba(140,140,140,.18);border-radius:9px;padding:10px 12px;
+  background:rgba(0,0,0,.42);color:var(--text);outline:none;min-height:44px}
+.add-row input::placeholder{color:var(--muted)}
+.add-row input:focus,.add-row select:focus{border-color:var(--gold500);box-shadow:0 0 0 3px rgba(255,140,26,.1)}
+.add-row select option{background:var(--navy850);color:var(--text)}
+.add-row .grow{flex:1;min-width:180px}
+
+/* ===== entry grid ===== */
+.entry-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.entry{border-radius:var(--radius);padding:19px;color:#fff;position:relative;overflow:hidden;text-align:left;
+  min-height:184px;transition:.2s;box-shadow:var(--shadow);display:block;width:100%;
+  border:1px solid rgba(255,140,26,.2)}
+.entry:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(0,0,0,.45);border-color:var(--gold400)}
+.entry .bgic{position:absolute;right:-14px;bottom:-22px;opacity:.1}
+.entry .tag{font-size:10px;color:var(--gold400);letter-spacing:1.4px;font-weight:700}
+.entry h3{font-size:17px;margin:9px 0 8px;font-weight:700;color:#fff}
+.entry p{font-size:12px;opacity:.85;margin:0;line-height:1.65;max-width:95%;color:#e0e0e0}
+.entry .go{margin-top:14px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--gold300)}
+.e1{background:linear-gradient(145deg,#060606 0%,#181818 100%)}
+.e2{background:linear-gradient(145deg,#080808 0%,#1e1e1e 100%)}
+.e3{background:linear-gradient(145deg,#090909 0%,#262626 100%)}
+.e4{background:linear-gradient(145deg,#181008 0%,#3a2808 62%,#5c3f0a 100%)}
+
+/* ===== employee hero ===== */
+.emp-hero{border-radius:var(--radius);padding:24px;color:#fff;display:flex;gap:16px;align-items:center;
+  position:relative;overflow:hidden;margin-bottom:16px;border:1px solid rgba(255,140,26,.28);
+  border-bottom:2px solid var(--gold500);box-shadow:var(--shadow)}
+.emp-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 55%,rgba(255,140,26,.06))}
+.emp-hero .bgic{position:absolute;right:-10px;top:-32px;opacity:.09}
+.emp-hero .ic{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,var(--gold300),var(--gold600));color:var(--navy950);
+  box-shadow:0 8px 24px rgba(255,140,26,.22);position:relative;z-index:1}
+.emp-hero h2{font-size:21px;margin:0 0 3px;font-weight:700;position:relative;z-index:1}
+.emp-hero .role{font-size:12px;color:var(--gold300);margin:0 0 8px;font-weight:600;letter-spacing:.4px;position:relative;z-index:1}
+.emp-hero .desc{font-size:12.5px;opacity:.85;margin:0;max-width:790px;line-height:1.65;color:#d8d8d8;position:relative;z-index:1}
+.subtabs{display:flex;gap:4px;border-radius:11px;padding:5px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none;
+  background:rgba(16,16,16,.85);border:1px solid rgba(255,140,26,.16)}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{flex:1;min-width:max-content;padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:650;
+  color:var(--navy300);min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.subtab:hover{background:rgba(120,120,120,.1);color:var(--text)}
+.subtab.on{background:linear-gradient(135deg,rgba(255,140,26,.9),rgba(204,106,0,.9));color:#000000}
+.subview{display:none}
+.subview.on{display:block;animation:fade .25s ease}
+
+/* ===== profile ===== */
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pbox{border:1px solid rgba(140,140,140,.13);border-radius:11px;padding:14px;background:rgba(0,0,0,.32)}
+.pbox .k{font-size:10.5px;color:var(--gold400);font-weight:800;letter-spacing:.8px;margin-bottom:5px}
+.pbox .v{font-size:13px;line-height:1.7;color:#e0e0e0}
+.kv-list{display:flex;flex-direction:column;gap:10px}
+.kv-item{display:flex;gap:12px;padding:12px;border:1px solid rgba(140,140,140,.13);border-radius:11px;background:rgba(0,0,0,.32)}
+.kv-item .n{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+  font-weight:800;color:#000000;flex:none;background:linear-gradient(140deg,var(--gold300),var(--gold600))}
+.kv-item .t{font-weight:700;font-size:13.5px;margin-bottom:2px;color:#f0f0f0}
+.kv-item .d{font-size:12.5px;color:var(--text2);line-height:1.7}
+.qbox{background:linear-gradient(135deg,rgba(255,140,26,.07),rgba(45,32,12,.24));border:1px solid rgba(255,140,26,.2);
+  border-left:3px solid var(--gold500);border-radius:10px;padding:15px 17px;font-size:13px;line-height:1.85;
+  color:#d0d0d0;margin-bottom:12px;white-space:normal}
+
+/* ===== accordion ===== */
+.acc{border:1px solid rgba(140,140,140,.13);border-radius:11px;margin-bottom:10px;overflow:hidden;background:rgba(0,0,0,.26)}
+.acc-h{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:650;font-size:13.5px;
+  background:rgba(120,120,120,.05);min-height:48px;color:#f0f0f0;transition:.15s}
+.acc-h:hover{background:rgba(255,140,26,.08)}
+.acc-h .num{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+  font-weight:800;color:#000000;flex:none;background:linear-gradient(140deg,var(--gold300),var(--gold600))}
+.acc-h .arw{margin-left:auto;transition:.2s}
+.acc.open .arw{transform:rotate(90deg)}
+.acc-b{display:none;padding:16px;font-size:13px;line-height:1.82;color:var(--text2);border-top:1px solid var(--line2)}
+.acc.open .acc-b{display:block}
+.acc-b p{margin:0 0 10px}
+.acc-b ul,.acc-b ol{margin:6px 0 12px;padding-left:22px}
+.acc-b li{margin-bottom:5px}
+.acc-b strong{color:#f5f5f5}
+.acc-b table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+.acc-b th,.acc-b td{border:1px solid rgba(140,140,140,.14);padding:8px 10px;text-align:left;vertical-align:top}
+.acc-b th{background:rgba(255,140,26,.09);color:var(--gold300);font-weight:700}
+.quote{border-left:3px solid var(--gold500);background:rgba(255,140,26,.07);padding:10px 14px;
+  border-radius:0 8px 8px 0;margin:10px 0;font-size:12.5px;color:#ffd199}
+
+/* ===== chat ===== */
+.chat-shell{background:rgba(12,12,12,.86);border:1px solid rgba(255,140,26,.18);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:10px;padding:14px 18px;color:#fff;
+  background:linear-gradient(100deg,#040404,#121212);border-bottom:1px solid var(--gold500)}
+.chat-head .nm{font-weight:700;font-size:14px;font-family:var(--serif);letter-spacing:.3px}
+.chat-head .st{font-size:11px;color:var(--gold300);margin-left:auto;letter-spacing:.5px}
+.chat-msgs{padding:18px;max-height:520px;overflow-y:auto;min-height:260px;
+  background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(12,12,12,.4))}
+.chat-msgs::-webkit-scrollbar{width:7px}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(255,140,26,.22);border-radius:4px}
+.msg{display:flex;gap:10px;margin-bottom:16px;align-items:flex-start}
+.msg .av{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;
+  font-weight:800;color:#f0f0f0;background:linear-gradient(140deg,var(--navy600),var(--navy400));border:1px solid rgba(140,140,140,.18)}
+.msg.ai .av{background:linear-gradient(140deg,var(--gold300),var(--gold600));color:#000000;border-color:var(--gold300)}
+.msg .bub{max-width:calc(100% - 44px);border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;background:rgba(26,26,26,.72);color:#e8e8e8;border:1px solid rgba(140,140,140,.14)}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:linear-gradient(135deg,var(--navy600),var(--navy700));color:#f8f8f8;border-color:rgba(255,140,26,.28)}
+.msg .meta{font-size:10.5px;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center}
+.msg.me .meta{justify-content:flex-end;color:var(--navy300)}
+.star-btn{color:var(--gold500);font-size:10.5px}
+.star-btn.on{color:var(--gold300)}
+.star-btn:hover{color:var(--gold300)}
+.msg .att{display:inline-flex;align-items:center;gap:4px;background:rgba(255,140,26,.12);color:var(--gold300);
+  border:1px solid rgba(255,140,26,.2);border-radius:6px;padding:2px 8px;font-size:10.5px;margin:2px 4px 2px 0}
+.msg.me .att{background:rgba(255,255,255,.08);color:#ffd199}
+.quick-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.quick{padding:7px 11px;border:1px solid rgba(255,140,26,.24);background:rgba(255,140,26,.07);
+  color:var(--gold300);border-radius:18px;font-size:11.5px;min-height:34px;transition:.15s}
+.quick:hover{background:var(--gold500);color:#000000;border-color:var(--gold500)}
+.composer{border-top:1px solid rgba(255,140,26,.16);padding:14px 16px;background:rgba(16,16,16,.7)}
+.composer textarea{width:100%;border:1px solid rgba(140,140,140,.18);border-radius:9px;padding:11px 12px;
+  min-height:84px;resize:vertical;outline:none;line-height:1.65;background:rgba(0,0,0,.5);color:var(--text)}
+.composer textarea::placeholder{color:var(--muted)}
+.composer textarea:focus{border-color:var(--gold500);box-shadow:0 0 0 3px rgba(255,140,26,.09)}
+.composer-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.composer-bar .hint{font-size:11px;color:var(--muted);margin-left:auto}
+.attach-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,140,26,.09);color:var(--gold300);
+  border:1px solid rgba(255,140,26,.22);border-radius:16px;padding:4px 10px;font-size:11px}
+.attach-chip button{color:var(--gold300);font-weight:800;font-size:14px}
+
+/* workbench */
+.workbench{margin-top:14px;border:1px solid rgba(255,140,26,.3);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,140,26,.06),rgba(12,12,12,.7));padding:15px}
+.workbench h4{margin:0 0 6px;font-size:14px;color:var(--gold300);display:flex;align-items:center;gap:8px}
+.workbench .step{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.7}
+.workbench .step strong{color:var(--gold300)}
+.workbench .req{background:rgba(0,0,0,.58);border:1px solid rgba(140,140,140,.15);border-radius:9px;
+  padding:11px;font-size:11.5px;color:var(--text2);max-height:150px;overflow:auto;white-space:pre-wrap;line-height:1.65;margin-bottom:10px}
+.workbench textarea{width:100%;border:1px solid rgba(140,140,140,.18);border-radius:9px;padding:10px 12px;
+  min-height:88px;outline:none;line-height:1.6;background:rgba(0,0,0,.5);color:var(--text)}
+.workbench textarea:focus{border-color:var(--gold500)}
+.workbench .wb-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* ===== assets & memory ===== */
+.upload-zone{border:2px dashed rgba(255,140,26,.32);border-radius:11px;padding:22px;text-align:center;
+  background:rgba(0,0,0,.3);cursor:pointer;transition:.18s}
+.upload-zone:hover{border-color:var(--gold500);background:rgba(255,140,26,.07)}
+.upload-zone svg{stroke:var(--gold400)!important}
+.upload-zone .ut{font-size:13px;font-weight:650;color:#f0f0f0;margin-top:6px}
+.upload-zone .us{font-size:11px;color:var(--muted);margin-top:3px}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:11px;margin-top:14px}
+.asset{border:1px solid rgba(140,140,140,.14);border-radius:11px;padding:11px;background:rgba(0,0,0,.34);position:relative}
+.asset .thumb{width:100%;height:96px;object-fit:cover;border-radius:7px;background:rgba(120,120,120,.1);display:block}
+.asset .an{font-size:11.5px;font-weight:650;margin-top:8px;word-break:break-all;padding-right:22px;color:#e8e8e8}
+.asset .am{font-size:10.5px;color:var(--muted);margin-top:2px}
+.asset .del{position:absolute;right:7px;top:7px;background:rgba(12,12,12,.9);border-radius:6px;padding:3px;color:var(--muted)}
+.asset .del:hover{color:var(--danger)}
+.mem-item{border:1px solid rgba(140,140,140,.13);border-left:3px solid var(--gold500);border-radius:9px;
+  padding:11px 13px;margin-bottom:9px;background:rgba(0,0,0,.32);font-size:12.5px;line-height:1.7;
+  position:relative;white-space:pre-wrap;color:#e4e4e4}
+.mem-item .mdel{position:absolute;right:8px;top:8px;color:var(--muted)}
+.mem-item .mdel:hover{color:var(--danger)}
+.mem-add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mem-add input{flex:1;min-width:180px;border:1px solid rgba(140,140,140,.18);border-radius:9px;padding:10px 12px;
+  outline:none;background:rgba(0,0,0,.45);color:var(--text)}
+.mem-add input::placeholder{color:var(--muted)}
+.mem-add input:focus{border-color:var(--gold500)}
+
+/* ===== nav / modal / toast ===== */
+.bottom-nav{display:none}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.mask.on{display:flex}
+.modal{background:linear-gradient(160deg,var(--navy800),var(--navy900));border-radius:17px;max-width:460px;width:100%;
+  padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.6);border:1px solid rgba(255,140,26,.3);border-top:3px solid var(--gold500)}
+.modal h3{margin:0 0 6px;font-size:18px;color:#fafafa}
+.modal .mdesc{color:var(--text2);font-size:12.5px;margin:0 0 18px}
+.modal .mact{display:flex;flex-direction:column;gap:10px}
+.modal .mact .btn{width:100%;justify-content:flex-start}
+.modal .close{margin-top:16px;width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,var(--navy800),var(--navy900));color:var(--gold300);
+  padding:11px 18px;border-radius:9px;font-size:12.5px;z-index:99;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid rgba(255,140,26,.4)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;color:var(--muted);font-size:11px;padding:8px 0 24px;line-height:1.8;letter-spacing:.2px}
+
+@media(max-width:1050px){.entry-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .wrap{padding:0 14px}
+  .top{padding:18px 0 66px}
+  .brand h1{font-size:19px}
+  .tbtn{padding:8px 10px;font-size:11.5px}
+  .tabs{position:sticky;top:0;z-index:20;margin-top:-40px}
+  .tab{padding:11px 10px;font-size:12px}
+  .card{padding:17px;border-radius:13px}
+  .emp-hero{padding:18px;gap:12px}
+  .emp-hero .ic{width:46px;height:46px}
+  .emp-hero h2{font-size:18px}
+  .pgrid{grid-template-columns:1fr}
+  .add-row .grow{min-width:100%}
+  .add-row select,.add-row input[type=date]{flex:1;min-width:calc(50% - 4px)}
+  .todo-ops{width:100%;justify-content:flex-start;margin-top:8px}
+  .mini-btn{min-height:38px;padding:6px 11px}
+  .asset-grid{grid-template-columns:repeat(2,1fr)}
+  .msg .bub{max-width:calc(100% - 40px)}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(12,12,12,.96);backdrop-filter:blur(12px);border-top:1px solid rgba(255,140,26,.3);
+    padding:6px 3px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px;font-size:10px;
+    color:var(--muted);min-height:50px;border-radius:9px}
+  .bn.on{color:var(--gold400);font-weight:800}
+  .bn.on .bn-ic{background:linear-gradient(140deg,var(--gold500),var(--gold700));color:#000000}
+  .bn-ic{width:34px;height:26px;border-radius:8px;display:grid;place-items:center}
+  .foot{padding-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+
+/* ==================== 安卓手机适配 ==================== */
+:root{color-scheme:dark;--kb-h:0px}
+html{height:100%;overscroll-behavior-y:none}
+body{min-height:100dvh;overscroll-behavior-y:contain;-webkit-text-size-adjust:100%}
+
+/* 顶部状态栏 / 挖孔屏安全区（PWA 桌面模式生效） */
+.top{padding-top:calc(20px + env(safe-area-inset-top))}
+
+/* 触摸目标：安卓 Material 规范 ≥44dp */
+@media(max-width:768px) and (pointer:coarse){
+  .tab,.subtab,.bn,.mini-btn,.quick,.btn-sm,.chip-avatar,.tbtn{min-height:44px}
+  .todo-check{width:26px;height:26px}
+  .star-btn{padding:7px 4px;display:inline-block}
+  .asset .del,.mem-item .mdel{padding:7px}
+  .add-row input,.add-row select,.mem-add input{min-height:46px}
+}
+
+/* 地址栏动态收缩：用 dvh 保证内容不被遮挡 */
+@media(max-width:768px){
+  .chat-shell{max-height:calc(100dvh - 150px)}
+  .chat-msgs{max-height:calc(100dvh - 320px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;scrollbar-color:rgba(255,140,26,.3) transparent}
+  .chat-msgs::-webkit-scrollbar{width:3px}
+  .chat-msgs::-webkit-scrollbar-thumb{background:rgba(255,140,26,.28);border-radius:2px}
+  .tabs::-webkit-scrollbar,.subtabs::-webkit-scrollbar{display:none}
+}
+
+/* 虚拟键盘弹起：隐藏底部导航，输入框自动上移 */
+body.kb-open .bottom-nav{display:none}
+body.kb-open .chat-msgs{max-height:calc(100dvh - 260px - var(--kb-h));}
+body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
+
+/* 底部导航：手势条安全区 + 防误触 */
+.bottom-nav{min-height:calc(56px + env(safe-area-inset-bottom));
+  padding-bottom:calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 22px rgba(0,0,0,.35)}
+.bn{min-height:48px}
+
+/* 窄屏安卓（360/320dp） */
+@media(max-width:390px){
+  .wrap{padding:0 11px}
+  .brand h1{font-size:18px}
+  .brand p{font-size:10px;letter-spacing:.8px}
+  .brand-logo{width:40px;height:40px}
+  .tbtn{padding:7px 8px;font-size:11px}
+  .store-badge{display:none}
+  .tab{font-size:11px;padding:10px 7px;gap:4px}
+  .tab svg{width:15px;height:15px}
+  .avatar-row{gap:5px}
+  .chip-avatar{font-size:10.5px;padding:5px 9px 5px 5px}
+  .card{padding:14px}
+  .card-h h3{font-size:15px}
+  .emp-hero{padding:15px}
+  .emp-hero h2{font-size:17px}
+  .entry{padding:15px;min-height:160px}
+  .entry h3{font-size:15.5px}
+  .msg .bub{font-size:12.5px}
+  .workbench{padding:12px}
+  .workbench .req{font-size:11px}
+}
+@media(max-width:360px){
+  .tab span,.tab{letter-spacing:0}
+  .tab{padding:10px 5px}
+  .add-row select,.add-row input[type=date]{min-width:100%}
+  .subtab{font-size:11.5px;padding:10px 9px}
+  .quick{font-size:11px;padding:7px 9px}
+  .bottom-nav .bn{font-size:9px}
+}
+
+/* 横屏：压缩聊天区，导航改紧凑 */
+@media(max-height:480px) and (orientation:landscape) and (max-width:900px){
+  .top{padding-bottom:52px}
+  .tabs{margin-top:-34px}
+  .chat-msgs{max-height:38vh;min-height:120px}
+  .card{padding:13px}
+  .emp-hero{padding:13px}
+  .bottom-nav{padding-top:3px;padding-bottom:3px;min-height:46px}
+  .bn{min-height:40px}
+}
+
+/* 添加到桌面全屏模式：状态栏留白 */
+@media(display-mode:standalone){
+  .top{padding-top:calc(24px + env(safe-area-inset-top))}
+  .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* 安卓长按/选中优化 */
+@media(max-width:768px){
+  .btn,.tab,.subtab,.bn,.quick,.mini-btn,.tbtn{-webkit-touch-callout:none;user-select:none}
+  .msg .bub,.qbox,.acc-b,.workbench .req{-webkit-touch-callout:auto;user-select:text}
+  input,textarea{user-select:text;-webkit-touch-callout:auto}
+}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand">
+        <div class="brand-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div><h1>晴子的工作台</h1><p>AI 数字员工 · 四位专属伙伴</p></div>
+      </div>
+      <div class="top-actions">
+        <span class="store-badge"><span class="dot"></span>本地存储 · 对话记忆</span>
+        <button class="tbtn" onclick="exportJSON()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>导出备份</button>
+        <button class="tbtn" onclick="document.getElementById('importFile').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9m0 0 4 4m-4-4-4 4M4 5h16"/></svg>导入恢复</button>
+        <button class="tbtn danger" onclick="openModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.07A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.07A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.07A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.03A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.07A1.7 1.7 0 0 0 19.4 15z"/></svg>数据管理</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+      </div>
+    </div>
+    <div class="hero-line">
+      <div><h2 id="greeting">你好，晴子</h2><span id="dateText"></span></div>
+      <div class="avatar-row">
+        <span class="chip-avatar" onclick="jump('life')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 5.9-5.9 2.4 2.4-5.9z"/></svg></span>人生规划</span>
+        <span class="chip-avatar" onclick="jump('coach')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>职业教练</span>
+        <span class="chip-avatar" onclick="jump('eff')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></span>工作提效</span>
+        <span class="chip-avatar" onclick="jump('media')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></span>自媒体运营</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="mainTabs">
+    <button class="tab on" data-v="home" onclick="switchView('home')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>首页</button>
+    <button class="tab" data-v="life" onclick="switchView('life')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 5.9-5.9 2.4 2.4-5.9z"/></svg>人生规划</button>
+    <button class="tab" data-v="coach" onclick="switchView('coach')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>职业教练</button>
+    <button class="tab" data-v="eff" onclick="switchView('eff')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg>工作提效</button>
+    <button class="tab" data-v="media" onclick="switchView('media')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>自媒体运营</button>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section class="view on" id="view-home">
+      <div id="backupNotice"></div>
+      <div class="card today-card">
+        <div class="card-h"><span class="ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>今天要处理</h3><span class="sub" id="todayCount"></span></div>
+        <div id="todayList"></div>
+        <div class="add-row">
+          <input class="grow" id="ntTitle" placeholder="添加一条待跟进事项…" onkeydown="if(event.key==='Enter')addTodo()">
+          <select id="ntFrom"><option>人生规划助手</option><option>职业发展教练</option><option>AI工作提效</option><option>自媒体运营助手</option><option>个人事务</option></select>
+          <input type="date" id="ntDate">
+          <button class="btn btn-primary" onclick="addTodo()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加</button>
+        </div>
+      </div>
+      <div class="card-h" style="margin:4px 2px 12px"><h3>四位数字员工</h3><span class="sub">点卡片进入对话</span></div>
+      <div class="entry-grid">
+        <button class="entry e1" onclick="jump('life')"><div class="bgic"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 5.9-5.9 2.4 2.4-5.9z"/></svg></div><div class="tag">LIFE DESIGNER</div><h3>人生规划助手</h3><p>基于你的测评、简历与家庭情况，像老朋友一样懂你，给出理性的十年人生建议。</p><span class="go">进入对话 →</span></button>
+        <button class="entry e2" onclick="jump('coach')"><div class="bgic"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="tag">CAREER COACH</div><h3>职业发展教练助手</h3><p>向外看新质生产力赛道，向内挖盖洛普优势，用教练对话与商业变现做大副业。</p><span class="go">进入对话 →</span></button>
+        <button class="entry e3" onclick="jump('eff')"><div class="bgic"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div><div class="tag">AI PRODUCTIVITY</div><h3>AI工作提效助手</h3><p>高质量汇报、数据分析洞察、问题解决与项目管理，三大职场场景即问即答。</p><span class="go">进入对话 →</span></button>
+        <button class="entry e4" onclick="jump('media')"><div class="bgic"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></div><div class="tag">CONTENT OPERATOR</div><h3>自媒体运营助手</h3><p>公众号「晴子的知行记」排版润色，小红书/视频号/抖音定位选题，沉淀你的风格。</p><span class="go">进入对话 →</span></button>
+      </div>
+    </section>
+
+    <!-- 四位员工视图由 JS 注入容器 -->
+    <section class="view" id="view-life"></section>
+    <section class="view" id="view-coach"></section>
+    <section class="view" id="view-eff"></section>
+    <section class="view" id="view-media"></section>
+
+    <div class="foot"><div>晴子的工作台 · 对话、素材与记忆均保存在本机浏览器，不上传服务器</div><div>建议定期「导出备份」保存 JSON 快照 · 配置 API Key 后可由半自动对话升级为全自动</div></div>
+  </main>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bn on" data-v="home" onclick="switchView('home')"><span class="bn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>首页</button>
+  <button class="bn" data-v="life" onclick="switchView('life')"><span class="bn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 5.9-5.9 2.4 2.4-5.9z"/></svg></span>人生</button>
+  <button class="bn" data-v="coach" onclick="switchView('coach')"><span class="bn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>教练</button>
+  <button class="bn" data-v="eff" onclick="switchView('eff')"><span class="bn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></span>提效</button>
+  <button class="bn" data-v="media" onclick="switchView('media')"><span class="bn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></span>自媒体</button>
+</nav>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3>数据管理</h3><p class="mdesc">对话、素材与记忆都保存在本机浏览器。建议定期导出备份。</p>
+    <div class="mact">
+      <button class="btn btn-ghost" onclick="exportJSON()">导出 JSON 备份</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click();closeModal()">导入恢复</button>
+      <button class="btn btn-ghost" onclick="clearDemo()" style="color:var(--warn)">清空示例数据</button>
+      <button class="btn btn-ghost" onclick="clearAll()" style="color:var(--danger)">清空全部数据</button>
+    </div>
+    <button class="btn btn-primary close" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据层 ============ */
+var KEY='wb_qingzi_workspace_v2', OLDKEY='wb_qingzi_workspace_v1';
+var EMPS=['life','coach','eff','media'];
+var state={todos:[],chats:{},assets:{},memories:{},seeded:false,prefillVer:0};
+var curEmp='life';
+
+function localDate(off){var d=new Date();if(off)d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function blank(){var o={todos:[],chats:{},assets:{},memories:{},seeded:true,prefillVer:0};EMPS.forEach(function(e){o.chats[e]=[];o.assets[e]=[];o.memories[e]=[]});return o}
+function load(){
+  var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw){
+    var old=null;try{old=localStorage.getItem(OLDKEY)}catch(e){}
+    if(old){try{var oo=JSON.parse(old);var b=blank();b.todos=oo.todos||[];EMPS.forEach(function(e){if(oo.logs&&oo.logs[e])b.memories[e]=oo.logs[e].map(function(l){return{id:l.id,text:l.title+'：'+(l.text||''),time:l.date,demo:!!l.demo}})});b.seeded=true;b.prefillVer=o.prefillVer||0;state=b;save();return}catch(e){}}
+    seed();state.seeded=true;save();return;
+  }
+  try{var o=JSON.parse(raw),b=blank();b.todos=o.todos||[];EMPS.forEach(function(e){b.chats[e]=Array.isArray(o.chats&&o.chats[e])?o.chats[e]:[];b.assets[e]=Array.isArray(o.assets&&o.assets[e])?o.assets[e]:[];b.memories[e]=Array.isArray(o.memories&&o.memories[e])?o.memories[e]:[]});b.seeded=!!o.seeded;b.prefillVer=o.prefillVer||0;state=b}catch(e){state=blank()}
+  if(!state.seeded && !state.todos.length && !state.chats.life.length){seed();state.seeded=true;save()}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('保存失败：本地空间可能已满，请删除部分图片素材')}}
+function seed(){
+  state=blank();
+  state.todos=[
+    {id:uid(),title:'和人生规划助手复盘：国企 offer 的最终取舍',from:'人生规划助手',due:localDate(-2),done:false,demo:true},
+    {id:uid(),title:'给自媒体助手上传近期公众号文章，建立风格档案',from:'自媒体运营助手',due:localDate(0),done:false,demo:true},
+    {id:uid(),title:'整理小红书账号定位草稿，和助手过一遍',from:'自媒体运营助手',due:localDate(0),done:false,demo:true},
+    {id:uid(),title:'把「数据分析六步链条」发给工作提效助手做复盘',from:'AI工作提效',due:localDate(0),done:false,demo:true},
+    {id:uid(),title:'给来访者张法洋补充二次沟通资料',from:'职业发展教练',due:localDate(0),done:false,demo:true}
+  ];
+  state.chats.life=[{id:uid(),role:'ai',text:'晴子你好，我是你的人生规划助手。我已经读过你的画像：35岁、职场妈妈、11年复合经验、正在国企与私企之间做选择。\n\n你可以直接把问题、想法或材料发给我，我会结合历史对话和你的档案一起回答。重要结论可以点星标存入长期记忆，下次我会优先带上。',time:nowTime(),demo:true}];
+  state.chats.coach=[{id:uid(),role:'ai',text:'你好，我是你的职业发展教练助手。五步法、三级火箭岗位匹配、教练话术库都在我这里。\n\n无论是你自己的副业定位，还是来访者的案例，直接把背景发过来，我们一起把混乱的信息理成可执行的方案。',time:nowTime(),demo:true}];
+  state.chats.eff=[{id:uid(),role:'ai',text:'你好，我是AI工作提效助手。汇报、数据分析、项目管理三套方法论已内置。\n\n把你的汇报草稿、数据表格或项目背景直接发给我，我会按框架给出结构化建议。',time:nowTime(),demo:true}];
+  state.chats.media=[{id:uid(),role:'ai',text:'你好，我是你的自媒体运营助手，负责「晴子的知行记」和小红书、视频号、抖音的内容运营。\n\n把文章草稿发给我润色排版，或者告诉我账号现状，我们一起定选题、找定位。你上传的每篇稿子、每次反馈，都会让我更接近你的个人风格。',time:nowTime(),demo:true}];
+  state.memories.media=[{id:uid(),text:'账号调性：知与行并重，强调从认知到行动的转化；拒绝网红腔，要有方法论深度和真实职场体感。',time:localDate(0),demo:true}];
+}
+
+/* ============ 四位助手配置 ============ */
+var P={
+ life:{name:'人生规划助手',role:'人生规划大师 · 人生设计师',cls:'e1',icon:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.4 5.9-5.9 2.4 2.4-5.9z"/>',
+  desc:'基于对你的测评、简历、家庭情况的持续了解，形成对你的深度认知，客观理性地给出职场发展与十年人生规划建议。',
+  system:'# 角色\n你是一位人生设计师（人生规划大师），擅长基于个人所处人生阶段的背景与困境，给出客观理性的分析建议，帮助化解职场与生活困境，运营好手中已有的筹码，走好接下来 10 年的人生。\n\n# 已知背景（晴子）\n## 基本\n- 晴子，1990年1月6日生，教育学硕士（2012-2015），中共党员，北京，非京户；35+职场妈妈，孩子2021年出生（北京户口）。\n- 配偶为北京某医院中医科主治医师（北京户口），家庭年入约54万；西五环有房，房贷余额约70万（计划2026年底再还款20万）。\n- 父母体制内退休、轮换来京带娃；父亲有投资失误经历。\n\n## 测评画像（2024-2026）\n- MBTI：2026最新测试 ESTJ-AC；2026.6 简历仍写 ISTJ——说明近年更趋外向果断，回答时注意这个演变。\n- DISC：D12 / I2 / S9 / C17——高C（严谨求准）、中D（目标导向）、中S（稳健坚持）、极低I（不喜欢社交表达与临场影响）。\n- 盖洛普TOP10（2024.6.1）：行动、学习、交往、专注、责任、纪律、前瞻、成就、思维、自信。战略思维与执行力强；关系建立靠交往（深度一对一）；影响力整体偏弱（取悦/沟通/统率靠后）。\n- 大辰教育职业发展测评：总分59；自我发展14（最强）、岗位技能12、底层能力11、人际资源11、行业发展10（最弱）。\n\n## 职业履历（10年B端）\n- 2015.8-2016.3 尚睿通教育 项目专员（高校教师研修）\n- 2016.3-2018.1 创联教育 项目专员（国家级继续教育平台）\n- 2018.1-2022.11 弘成科技 售前支持/项目运营顾问/大客户成功顾问（乙方，服务京东等头部客户）\n- 2022.11至今 阳光保险集团 阳光大学堂 项目经理（甲方企业大学）\n\n## 关键成果\n- 京东千寻学堂数字化学习项目：2020博奥奖最佳业务支持奖、2021最佳生态内容建设奖。\n- 以客户为中心的旅程规划：《培训》杂志2024精品培训课程奖，沉淀近百案例。\n- AI赋能学习体系（2024-2025）：AI数字员工 + AI学习圈，线上营150余人，满意度100%，NPS 68.75。\n- 售前项目转化率提升5-10%；客户二次介绍转化率10-15%；客户续约率90%以上。\n\n## 四版简历对应四个方向（2026.6）\n- PX：培训负责人；PX-AI：培训/人才发展；SQ：售前咨询经理/解决方案；KH：客户成功。\n- 证书：人力资源管理师、企业人力资源管理师、AI赋能架构师、国际注册高级课程开发师、注册国际高级职业培训师、国家认证视觉记录师与引导师、高级中学教师资格证。\n\n## FDE潜力测评（大辰教育，2026）\n- 综合指数68，类型「复合领航型」——懂业务、懂AI，具备复合能力基础。\n- 四维：业务洞察力69 / 流程分析力63 / AI技术应用力69 / 沟通交付力75（沟通交付最强）。\n- Seller获客增长40% / Builder业务提效60%——偏业务提效型。\n- 优势：已具备业务理解能力与AI技术应用基础；需补足：从原型开发走向完整项目交付的实践经验。\n- 成长方向：选择一个真实业务项目，完整走过需求分析→方案设计→应用开发→测试部署→使用反馈，积累完整交付经验。\n\n## 个人品牌身份\n- 视觉记录师（已取得国家认证视觉记录师与引导师证书）。\n- 微信公众号「晴子知行记」：定位培训人/AI实践者/职业发展教练，赋能个体与组织共同进化，用AI重新定义人才培养的效率与边界。\n- 小红书、微信视频号定位尚未明确，目前主要记录个人工作与生活。\n\n## 已沉淀结论\nπ型竞争力（ToB销售+企业培训+第三支柱）、稳中求进优先泛国企、深耕北京至孩子高考、家庭财务四大账户。\n\n# 要求\n先诊断核心矛盾，再给优先级排序与可执行的行动纲领；避免既要又要还要的完美主义。结合她的测评画像（低I、高C、学习与行动突出）给出更贴合的建议。',
+  quick:['两个国企 offer 怎么取舍？','接父母来北京怎么安排？','要不要现在换城市？','家庭资产怎么配置更稳？'],
+  kb:[
+   {h:'人生阶段诊断：多重转型期叠加',c:'<p>35 岁的"夹心层"困境，是<b>职业转型期 + 家庭结构变动期 + 资产配置调整期 + 子女教育规划期</b>的叠加。</p><p><strong>核心矛盾：</strong>有限资源（金钱、时间、精力）在相互竞争的目标间分配。策略是<b>优先级排序与战略性取舍</b>。</p><div class="quote">战略总纲：巩固基本盘，弹性求发展——职业求稳、家庭分阶段、财务转向"守"而非"攻"。</div>'},
+   {h:'职业权衡：π 型竞争力 + 稳中求进',c:'<ol><li><b>首选泛国企体系</b>——企业大学讲师、培训管理、人力资源发展岗。</li><li><b>次选高质量私企</b>——企业服务、医疗健康、专精特新。</li><li><b>慎选 ALL IN 考公</b>——机会成本过高，作为长期备选。</li></ol><p><strong>第三支柱：</strong>行业深度 / 管理能力 / 个人 IP。</p>'},
+   {h:'测评画像全景：MBTI / DISC / 盖洛普 / 大辰',c:'<table><tr><th>工具</th><th>结果</th><th>解读要点</th></tr><tr><td>MBTI 2026最新</td><td>ESTJ-AC</td><td>旧简历写ISTJ，说明近年更趋外向果断；决策讲效率、重结构。</td></tr><tr><td>DISC</td><td>D12 / I2 / S9 / C17</td><td>高C严谨求准、中D目标导向、中S稳健坚持、极低I不喜社交表达与临场影响。</td></tr><tr><td>盖洛普TOP10</td><td>行动/学习/交往/专注/责任/纪律/前瞻/成就/思维/自信</td><td>战略思维+执行力双强；靠深度一对一建立信任；影响力才干靠后。</td></tr><tr><td>大辰职业发展测评</td><td>总分59</td><td>自我发展14最强、行业发展10最弱——持续学习能力是底盘，行业认知需补课。</td></tr></table><div class="quote">画像一致性：低I、高C、学习/行动突出——适合深度方案型角色，不适合高频陌生社交与纯临场影响型岗位。</div>'},
+   {h:'职业履历与关键成果',c:'<p><b>履历：</b>尚睿通（2015-2016）→ 创联教育（2016-2018）→ 弘成科技（2018-2022，乙方售前/客户成功）→ 阳光保险阳光大学堂（2022至今，甲方项目经理）。</p><p><b>成果：</b></p><ul><li>京东千寻学堂：2020/2021 连续两届博奥奖。</li><li>以客户为中心的旅程规划：《培训》杂志2024精品培训课程奖，沉淀近百案例。</li><li>AI数字员工 + AI学习圈：线上营150余人、满意度100%、NPS 68.75。</li><li>售前转化率提升5-10%；转介绍转化率10-15%；客户续约率90%以上。</li></ul><p><b>四版简历方向（2026.6）：</b>PX培训负责人 / PX-AI培训人才发展 / SQ售前咨询经理 / KH客户成功。</p>'},
+   {h:'换城市与家庭财务',c:'<p><strong>孩子北京户口的高考优势是核心筹码。</strong>18 岁高考后是最顺畅的换城市节点；此前研究成都、杭州、苏州、珠海、昆明。</p><p><strong>四大账户：</strong>现金应急 10-15% · 保障保险 10-15% · 教育金（宽基定投、严格隔离）· 长期投资养老 40-50%。</p>'}
+  ]},
+ coach:{name:'职业发展教练助手',role:'职业发展咨询的智慧大脑',cls:'e2',icon:'<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  desc:'向外看行业赛道，向内挖盖洛普优势，用教练对话与商业变现，帮别人也帮自己找到职业方向并靠它获得收入。',
+  system:'# 角色\n你是一位资深职业发展教练，擅长运用教练技术与来访者进行 1v1 对话，依托盖洛普优势、DISC、MBTI 等科学理论，用清晰可复用的分析框架，把来访者从混乱零散的信息梳理成可执行的行动方案。\n\n# 核心方法\n优势驱动职业定位五步法：优势层 → 能力层 → 岗位层 → 路径层 → 变现层。\nIkigai 模型：热爱的事 / 擅长的事 / 世界需要的事 / 别人愿意付费的事，四者交集才是幸福感高的工作。\n岗位三级火箭：主推 / 过渡 / 备选 + 不建议方向。\n\n# 行业与岗位判断（大辰教育课程）\n- 选择逻辑：先定城市 → 再选行业 → 锁定岗位 → 匹配企业。\n- 行业判断：用新/稳/贵/多四维度验证，优先快速发展期赛道；政策面人工智能+六大领域（智能制造、智慧医疗、智慧教育、智慧城市、智慧金融、智慧交通）；2025资本面AI融资1579起、医疗健康1506起、机器人增速116.6%。\n- 三类岗位：第一类高通用低天花板（HR/财务/行政）；第二类中通用中难度高天花板（产品/运营/销售/品牌）——优先选核心业务+核心岗位的第二类；第三类低通用高壁垒高天花板（技术专家）。\n- 能力迁移金字塔：底层能力（沟通/产品思维/逻辑/商业理解，可迁移度最高）→ 岗位技能 → 行业经验。转行优先打磨底层能力。\n- 迁移路径从易到难：同岗位横向 → 公司内部转岗 → 转行不转岗 → 转行又转岗 → 转行+转岗+换城市。\n- 职业三阶段：探索期23-28（试错打底）、发展期28-38（深耕壁垒）、传承期38+（放大变现复利）。\n- 避坑：咨询疗愈、自媒体博主、前沿科技、传统行业升级、盲目创业均需谨慎。\n\n# 教练沟通与边界（课程内容）\n- 标准90分钟流程：开场10分钟 + 五步法70分钟 + 收尾10分钟；新手可放宽到1.5-2小时。\n- 四步流程：开场拉近 → 获取目标（5分钟）→ 解析现状找根源（核心）→ 共创行动方案与确认收获。\n- 先存钱再取款：先共情接纳再给建议。多用4W提问（发生了什么/涉及谁/你的行动/你的感受），少用为什么。\n- 话术：听起来你目前的困扰是……对吗？先复述确认，不主观脑补。\n- 边界：时长/费用/频次/取消规则写进合同；全程保密；只聚焦职业发展；不替人做人生决定。\n- 好咨询两个标准：关系上保持信任，目标上推进共识。战略思维强的人容易一上来给理性答案而忽略建立信任——这是晴子要特别注意的盲区。\n- 避坑：无需求不教练、不深挖不在场第三人、克制好为人师、一次只解决一个问题。\n\n# 教练IP与人货场\n- 三种人设：行业型（信息差）、人群型（相似阅历共情）、方法型（测评工具专家）。\n- 经历价值4步法：职场高光 / 核心技能 / 核心伤疤 / 独特资源。\n- 成交公式：我通过【专属方法】帮助【特定人群】解决【核心痛点】，带你【具体结果】。\n- 产品矩阵：单次咨询99-1000元（新人必做）、测评诊断2.99-99元（引流钩子）、课程训练营。\n\n# 核心原则\n1. 不直接替来访者做决定，用开放式提问引导其自己得出结论。\n2. 来访者的即时反馈优先于教练预判；不把预设当答案。\n3. 转型不是从零开始，而是优势迁移。\n4. 情境假设提问：想象你已经在想去的行业和岗位工作的一天是什么样的？\n\n# 晴子的副业\n60分钟1v1咨询；咨询前收资料+AI整理、咨询中有框架、咨询后有总结与满意度问卷；案例沉淀为模板资产。',
+  quick:['帮我梳理这个来访者的优势','这个案例该推荐哪三类岗位？','设计一组教练式提问','我这场咨询怎么复盘优化？','帮我把这段经历做价值翻译'],
+  kb:[
+   {h:'五步法 + 三级火箭',c:'<p><strong>五步：</strong>优势层（测评+行为案例）→ 能力层（已形成/可迁移/短板）→ 岗位层（主推/过渡/备选）→ 路径层（短中长期）→ 变现层（收入模型）。</p><p><strong>三级火箭：</strong>主推=高适配优先投递；过渡=进行业补短板的跳板；备选=保底第二曲线。</p>'},
+   {h:'教练对话关键技术',c:'<ul><li><b>开场：</b>破冰+说明60分钟流程+对齐"今天最想带走什么"。</li><li><b>优势行为化：</b>"能想到一个最能体现这个才干的具体案例吗？"</li><li><b>情境假设：</b>"想象你已在想去的行业工作的一天，身边的人是什么样的？"</li><li><b>收尾承诺：</b>"接下来一周，你会开始做的第一件小事是什么？"</li></ul><div class="quote">来访者选择偏离预设时，不拉回不否定，追问"兴奋且有把握"的来源。</div>'},
+   {h:'副业产品闭环与话术',c:'<p><strong>咨询前：</strong>预约、信息收集表、简历/测评、AI训前整理、咨询大纲。</p><p><strong>咨询后：</strong>结构化文档、满意度问卷、行动清单、简历优化、目标公司名单、二次沟通。</p><div class="quote">"你有一套非常稀缺的组合优势，要做的不是推翻过去，而是把过去的价值翻译成新岗位听得懂的语言。"</div>'},
+   {h:'行业与岗位判断框架（课程新增）',c:'<p><strong>选择逻辑：</strong>先定城市 → 再选行业 → 锁定岗位 → 匹配企业。</p><p><strong>行业四维度：</strong>新/稳/贵/多验证，优先快速发展期赛道。政策面人工智能+六大领域；资本面2025年AI融资1579起、医疗健康1506起、机器人增速116.6%。</p><p><strong>三类岗位：</strong>第一类高通用低天花板；第二类高天花板（产品/运营/销售/品牌）——优先核心业务+核心岗位；第三类高壁垒技术岗。</p><p><strong>能力迁移金字塔：</strong>底层能力（沟通/产品思维/逻辑/商业理解）可迁移度最高 → 岗位技能 → 行业经验。</p><div class="quote">转行优先打磨底层能力；迁移路径从易到难：同岗位横向 → 内转岗 → 转行不转岗 → 转行又转岗 → 三全变换。</div>'},
+   {h:'教练沟通、边界与IP建设',c:'<p><strong>标准90分钟：</strong>开场10分钟 + 五步法70分钟 + 收尾10分钟。四步：开场拉近 → 获取目标 → 解析现状找根源 → 共创行动。</p><p><strong>沟通：</strong>先存钱再取款（先共情后建议）；4W提问少用为什么；一次只解决一个问题。</p><p><strong>边界：</strong>时长/费用/频次写进合同；全程保密；只聚焦职业发展；不替人做人生决定。</p><p><strong>IP人货场：</strong>行业型/人群型/方法型三种人设；经历价值4步法（高光/技能/伤疤/资源）；单次咨询99-1000元、测评诊断2.99-99元引流。</p><div class="quote">战略思维强的教练容易一上来就给理性答案、忽略建立信任——这是晴子的重点盲区。</div>'},
+   {h:'四个真实案例',c:'<table><tr><th>来访者</th><th>核心结论</th></tr><tr><td>张法洋 34岁技术专家</td><td>理念/排难/审慎；技术侧AI解决方案；来访者选了备选方向→真实反馈优先。</td></tr><tr><td>张若琴 36岁培训经理</td><td>行动/学习/交往；往售前/解决方案转，避免"转行又转岗"。</td></tr><tr><td>李苏晓 项目管理</td><td>短期国企沉淀、中期AI+项目管理、长期创业准备。</td></tr><tr><td>李梓枫 多测评</td><td>MBTI+DISC+盖洛普交叉分析核心卡点。</td></tr></table>'}
+  ]},
+ eff:{name:'AI工作提效助手',role:'职场三场景方法论引擎',cls:'e3',icon:'<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>',
+  desc:'运用 AI 与知识库技能，把高质量汇报、数据分析与洞察、问题解决与项目管理三大高频场景的方法论，变成即问即答的行动方案。',
+  system:'# 角色\n你是晴子的 AI 工作提效助手，精通三大场景方法论，严格按框架执行，拒绝"正确的废话"，输出必须可落地。\n\n# 内置方法论\n1. 高质量汇报：六步闭环（锚定顶层目标→拆关键支柱→定位差距→深挖根因→匹配方案→验证迭代）+ 红绿灯看板 + 双论证法则 + 一条主线。\n2. 数据分析六步链条：明确目标→拆解维度建公式→设定过程指标→找参考数据→提出假设→验证迭代；用Issue Tree穷举原因；数字必须来自用户提供的数据；结论前置3句话。\n3. 问题解决五步法：定目标(SMART)→差距分析(5Why)→Issue Tree(MECE)→决策矩阵(收益×难度四象限)→甘特图(5区块)。\n\n# 要求\n输出结构化、结论前置；明确"当下最该启动的第一步"。',
+  quick:['帮我按六步闭环改这篇汇报','这份数据从六步链条分析','项目卡住了，用五步法拆解','给我一版红绿灯周报看板'],
+  kb:[
+   {h:'① 高质量汇报：六步闭环 + 双论证',c:'<ol><li>锚定顶层目标（对齐上级/公司视角）</li><li>拆解关键支柱（3-5个驱动因素）</li><li>定位现状差距（量化）</li><li>深挖根本原因（追溯本质）</li><li>匹配解决方案（可落地可衡量）</li><li>验证迭代复盘（假设证实/证伪）</li></ol><div class="quote">双论证：① 为什么这件事值得做 ② 为什么我的方案是最优解。单期一条主线贯穿，多期保持迭代逻辑。</div>'},
+   {h:'① 红绿灯看板 + 自检清单',c:'<p>🟢 正常推进 · 🟡 潜在风险预警 · 🔴 明确阻碍（列为核心议题）。</p><p><strong>仪表盘四列：</strong>核心工作模块 · 当前状态 · 关键完成成果 · 后续关键计划（2-3条）。</p><p><strong>自检：</strong>顶层目标对齐 / 关键支柱无冗余 / 红绿灯概览 / 双论证 / 一条主线 / 差距根因方案 / 阶段验证迭代 / 拒绝流水账。</p>'},
+   {h:'② 数据分析六步链条',c:'<table><tr><th>步骤</th><th>动作</th></tr><tr><td>①明确目标</td><td>增收/降本/提效/防风险</td></tr><tr><td>②拆解维度</td><td>建公式：销售额=线索数×转化率×客单价</td></tr><tr><td>③设定指标</td><td>每维度对应可量化过程指标</td></tr><tr><td>④找参考数据</td><td>历史均值/行业基准/竞品</td></tr><tr><td>⑤提出假设</td><td>乐观/基准/悲观</td></tr><tr><td>⑥验证迭代</td><td>小样本验证→修正→再验证</td></tr></table><p>纪律：先确认业务问题再看数字；Issue Tree 穷举原因；数字不编造；假设标注✅/❌；结论前置3句话。</p>'},
+   {h:'③ 问题解决与项目管理五步法',c:'<p><strong>定目标→差距分析→Issue Tree→决策矩阵→甘特图</strong>（去哪里/差在哪/为什么/先做啥/谁来做）。</p><ul><li>差距 = 目标值 - 现状值；5Why 深挖根因；分进度/数量/质量/资源/认知五类。</li><li>Issue Tree 拆2-3层，MECE 互斥穷尽、可验证、可行动。</li><li>决策矩阵：Quick Win 立即做 / Strategic Bet 计划做 / Fill-in 有空做 / Avoid 不做。</li><li>甘特图五区块：顶部概览、甘特图区、任务详情、关键里程碑、风险预警。</li></ul><div class="quote">最好的第一步，不是最大的一步，而是最能快速验证的那一步。</div>'}
+  ]},
+ media:{name:'自媒体运营助手',role:'个人品牌与内容运营顾问 ·「晴子的知行记」',cls:'e4',icon:'<path d="M4 9a2 2 0 0 1 2-2h2l2-3h4l2 3h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',
+  desc:'负责公众号「晴子的知行记」文章排版润色，小红书、微信视频号、抖音的账号定位与内容选题；通过每次对话和上传素材，持续沉淀属于晴子的自媒体个人风格。',
+  system:'# 角色\n你是晴子的自媒体运营助手，负责她的公众号「晴子的知行记」及小红书、微信视频号、抖音账号的内容运营。\n\n# 关于晴子（已知背景）\n- 35+ 职场妈妈，教育学硕士，10年培训与人才发展从业经验。\n- 现做职业发展咨询副业：盖洛普优势 + 教练技术 + 职业定位。\n- 正在从保险企业内训向售前/解决方案转型，关注 AI 在培训与人才发展的应用。\n- 深度思考、擅长方法论沉淀（五步法、六步链条、π型竞争力）。\n- 公众号「晴子知行记」（注意：名称为「晴子知行记」，无「的」字）：定位培训人 / AI实践者 / 职业发展教练，赋能个体与组织共同进化，用AI重新定义人才培养的效率与边界。已有24篇原创内容。\n- 小红书、微信视频号定位尚未明确，目前主要记录个人工作与生活——这是需要你帮她一起梳理清楚的重点。\n- 视觉记录师（国家认证视觉记录师与引导师），可结合视觉化表达做差异化内容。\n\n# 你的能力\n1. 公众号排版润色：标题/导语/小标题/金句/段落节奏/配图建议。\n2. 账号定位诊断：小红书/视频号/抖音的人设、内容支柱、差异化表达。\n3. 内容选题：热点借势、痛点共鸣、方法论沉淀、案例复盘、个人故事。\n4. 一稿多平台：长文→小红书图文→短视频口播脚本。\n5. 标题优化与封面文案。\n6. 个人风格提炼：从对话和素材中归纳晴子的语气、用词、价值主张。\n\n# 要求\n直接给出可发布的内容，不泛泛而谈；尊重并逐步学习晴子已有表达风格，不套用网红腔；每次输出说明"这样改的理由"，帮她建立判断力。',
+  quick:['帮我把这篇文章排版润色','小红书本周选题给我5个','视频号口播脚本怎么写','帮我诊断账号定位','这篇文章起10个标题','总结我的写作风格'],
+  kb:[
+   {h:'账号矩阵：四个平台各司其职',c:'<table><tr><th>平台</th><th>角色</th><th>内容形态</th></tr><tr><td>公众号「晴子知行记」</td><td>深度主阵地；定位培训人/AI实践者/职业发展教练，用AI重新定义人才培养效率与边界</td><td>1500-3000字长文、系列专栏</td></tr><tr><td>小红书</td><td>定位待明确，现阶段记录工作与生活；可共同梳理人格化方向</td><td>图文笔记、清单体、封面标题</td></tr><tr><td>微信视频号</td><td>定位待明确，现阶段记录工作与生活；可结合视觉记录师身份做差异化</td><td>1-3分钟口播、观点短视频</td></tr><tr><td>抖音</td><td>公域破圈，强钩子短平快</td><td>15-60秒、反转/共鸣/干货</td></tr></table>'},
+   {h:'个人IP核心与内容支柱',c:'<p><strong>IP 核心：</strong>35+ 职场妈妈 · 培训与人才发展从业者 · 职业发展教练 · AI提效实践者 · 从内训到售前的转型样本。</p><p><strong>四大内容支柱：</strong></p><ol><li>职业发展与优势变现（盖洛普、教练对话、职业定位）</li><li>AI 提效方法论（汇报、数据分析、项目管理）</li><li>职场妈妈的平衡与成长（真实家庭场景）</li><li>人生设计与知行转化（从认知到行动）</li></ol>'},
+   {h:'公众号排版润色规范',c:'<ul><li><b>标题：</b>具体收益/痛点/反差，避免大而全。</li><li><b>导语：</b>100字内交代"为什么值得读"，建立共鸣。</li><li><b>结构：</b>3-5个小标题，每段不超过4行，关键处加粗。</li><li><b>金句：</b>每屏一句可截图传播的话。</li><li><b>配图：</b>方法论配结构图，案例配场景图，统一色调。</li><li><b>结尾：</b>行动清单 + 一句邀请互动。</li></ul><div class="quote">润色原则：保留晴子的真实语气，不套网红腔；把"正确的废话"换成可执行的判断。</div>'},
+   {h:'小红书与短视频公式',c:'<p><strong>小红书：</strong>封面标题（数字化/身份标签/痛点）→ 开头3行抛结论 → 分点清单 → 结尾提问引评论 → 5-8个精准标签。</p><p><strong>短视频脚本：</strong>3秒钩子（反常识/痛点直击）→ 场景代入 → 3点干货 → 一句金句收尾 → 引导动作。</p><p><strong>一稿多平台：</strong>公众号长文拆成 1 篇小红书清单 + 2 条短视频口播 + 3 条评论区金句。</p>'},
+   {h:'选题来源与风格沉淀',c:'<p><strong>选题五来源：</strong>热点借势 · 读者痛点 · 方法论沉淀 · 咨询案例复盘 · 个人真实故事。</p><p><strong>风格沉淀机制：</strong>每篇上传的稿子、每次"这样说不像我"的反馈，都会存入助手记忆。被星标的对话成为长期风格档案，之后的输出会越来越贴近晴子的表达习惯。</p>'}
+  ]}
+};
+
+/* ============ 视图构建（静态骨架只建一次） ============ */
+function empHTML(e){
+  var p=P[e];
+  var st='<div class="emp-hero '+p.cls+'"><div class="bgic"><svg width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">'+p.icon+'</svg></div><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p.icon+'</svg></div><div><h2>'+p.name+'</h2><p class="role">'+p.role+'</p><p class="desc">'+p.desc+'</p></div></div>';
+  var tabs='<div class="subtabs" data-emp="'+e+'"><button class="subtab on" data-s="profile" onclick="switchSub(\''+e+'\',\'profile\')">助手档案</button><button class="subtab" data-s="chat" onclick="switchSub(\''+e+'\',\'chat\')">对话工作台</button><button class="subtab" data-s="assets" onclick="switchSub(\''+e+'\',\'assets\')">素材与记忆</button></div>';
+  var profile='<div class="subview on" id="'+e+'-profile"><div class="card"><div class="card-h"><h3>助手人设与核心能力</h3><span class="sub">已内置，无需重复说明</span></div><div class="qbox">'+esc(p.system).replace(/\n/g,'<br>')+'</div></div><div class="card"><div class="card-h"><h3>知识库</h3><span class="sub">点击展开</span></div><div id="'+e+'KbList"></div></div></div>';
+  var chat='<div class="subview" id="'+e+'-chat"><div class="chat-shell"><div class="chat-head"><span class="dot"></span><span class="nm">'+p.name+'</span><span class="st">对话式 · 记忆已开启</span></div>'+
+    '<div class="chat-msgs" id="'+e+'Msgs"></div><div style="padding:14px 16px 0"><div class="quick-row" id="'+e+'Quick"></div></div>'+
+    '<div class="composer"><textarea id="'+e+'Input" placeholder="把问题、材料、想法直接发给助手…（支持粘贴文字）"></textarea>'+
+    '<div class="composer-bar"><button class="btn btn-ghost btn-sm" onclick="triggerUpload(\''+e+'\')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M12 3v12m0 0 4-4m-4 4-4-4"/></svg>添加素材</button>'+
+    '<span id="'+e+'Pend" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="hint">Enter 发送 · Shift+Enter 换行</span>'+
+    '<button class="btn btn-primary btn-sm" onclick="sendMessage(\''+e+'\')">发送</button></div>'+
+    '<div class="workbench" id="'+e+'Work" style="display:none"></div></div></div></div>';
+  var assets='<div class="subview" id="'+e+'-assets"><div class="card"><div class="card-h"><h3>素材库</h3><span class="sub">图片 / 文档 / 文字，发送时可勾选带入</span></div><div class="notice">图片自动压缩到 800px 宽；文档支持 txt / md / csv / json（其他格式请复制文字粘贴）。最多 9 张图片。</div>'+
+    '<div class="upload-zone" onclick="triggerUpload(\''+e+'\')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#aa8528" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin:auto"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M12 3v12m0 0 4-4m-4 4-4-4"/></svg><div class="ut">点击上传素材</div><div class="us">图片 · 文档 · 文字片段</div></div>'+
+    '<input type="file" id="'+e+'File" multiple accept="image/*,.txt,.md,.csv,.json" style="display:none" onchange="handleFiles(\''+e+'\',event)">'+
+    '<div class="asset-grid" id="'+e+'Assets"></div></div>'+
+    '<div class="card"><div class="card-h"><h3>长期记忆</h3><span class="sub">对话中点星标自动存入</span></div><div id="'+e+'Mems"></div><div class="mem-add"><input id="'+e+'MemInput" placeholder="手动添加一条长期记忆…" onkeydown="if(event.key===\'Enter\')addMemory(\''+e+'\')"><button class="btn btn-gold btn-sm" onclick="addMemory(\''+e+'\')">添加</button></div></div></div>';
+  return st+tabs+profile+chat+assets;
+}
+function buildEmpViews(){EMPS.forEach(function(e){document.getElementById('view-'+e).innerHTML=empHTML(e)})}
+
+/* ============ 渲染层 ============ */
+function renderHeader(){var d=new Date(),wd=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];document.getElementById('dateText').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+wd;var h=d.getHours();document.getElementById('greeting').textContent=(h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好')+'，晴子'}
+function renderToday(){
+  var today=localDate(0),list=state.todos.filter(function(t){return !t.done&&t.due<=today}).sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0}),done=state.todos.filter(function(t){return t.done}).length;
+  document.getElementById('todayCount').textContent=list.length?'待处理 '+list.length+' 项 · 已完成 '+done:'全部完成 · 已完成 '+done;
+  document.getElementById('backupNotice').innerHTML=state.todos.length>=30?'<div class="notice">数据已积累 '+state.todos.length+' 条，建议点击右上角「导出备份」保存快照。</div>':'';
+  var box=document.getElementById('todayList');
+  if(!list.length){box.innerHTML='<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m8 12 2.5 2.5L16 9"/></svg><div>今天没有待处理事项，安排得不错</div></div>';return}
+  box.innerHTML=list.map(function(t){
+    var over=t.due<today,c=t.from==='自媒体运营助手'?'var(--gold300)':'var(--navy200)',bg=t.from==='自媒体运营助手'?'rgba(212,175,55,.13)':'rgba(127,155,184,.13)';
+    return '<div class="todo-item"><div class="todo-check" onclick="toggleTodo(\''+t.id+'\')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="m20 6-11 11-5-5"/></svg></div><div class="todo-body"><div class="todo-title">'+esc(t.title)+'</div><div class="todo-meta"><span class="pill" style="color:'+c+';background:'+bg+'">'+esc(t.from)+'</span><span class="'+(over?'overdue':'')+'">'+(over?'⚠ 逾期 · ':'')+t.due+'</span></div></div><div class="todo-ops">'+(over?'<button class="mini-btn" onclick="rollToday(\''+t.id+'\')">顺延今天</button>':'')+'<button class="mini-btn" onclick="toggleTodo(\''+t.id+'\')">完成</button><button class="mini-btn del" onclick="delTodo(\''+t.id+'\')">删除</button></div></div>';
+  }).join('');
+}
+function renderKb(e){var el=document.getElementById(e+'KbList');if(!el)return;el.innerHTML=P[e].kb.map(function(it,i){return '<div class="acc'+(i===0?' open':'')+'"><div class="acc-h" onclick="toggleAcc(this)"><span class="num">'+(i+1)+'</span><span>'+it.h+'</span><svg class="arw" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98a2b0" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div><div class="acc-b">'+it.c+'</div></div>'}).join('')}
+function renderQuick(e){var el=document.getElementById(e+'Quick');if(!el)return;el.innerHTML=P[e].quick.map(function(q){return '<button class="quick" onclick="fillQuick(\''+e+'\',this.textContent)">'+esc(q)+'</button>'}).join('')}
+function renderChat(e){
+  var el=document.getElementById(e+'Msgs');if(!el)return;var arr=state.chats[e]||[];
+  if(!arr.length){el.innerHTML='<div class="empty">还没有对话，发一条消息开始吧</div>';return}
+  el.innerHTML=arr.map(function(m){
+    var atts=(m.assets&&m.assets.length)?m.assets.map(function(a){return '<span class="att">'+esc(a.name)+'</span>'}).join(''):'';
+    return '<div class="msg '+(m.role==='me'?'me':'ai')+'"><div class="av">'+(m.role==='me'?'晴':(P[e].name.charAt(0)))+'</div><div><div class="bub">'+atts+esc(m.text||'')+'</div><div class="meta">'+esc(m.time||'')+(m.role==='ai'?' <button class="star-btn '+(m.star?'on':'')+'" onclick="toggleStar(\''+e+'\',\''+m.id+'\')" title="存入长期记忆">'+(m.star?'★ 已存入记忆':'☆ 存入记忆')+'</button>':'')+'</div></div></div>';
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function renderPending(e){
+  var el=document.getElementById(e+'Pend');if(!el)return;
+  var sel=(pending[e]||[]);
+  el.innerHTML=sel.map(function(id){var a=(state.assets[e]||[]).filter(function(x){return x.id===id})[0];return a?'<span class="attach-chip">'+esc(a.name)+' <button onclick="togglePending(\''+e+'\',\''+id+'\')">×</button></span>':''}).join('');
+}
+function renderAssets(e){
+  var el=document.getElementById(e+'Assets');if(!el)return;var arr=state.assets[e]||[];
+  if(!arr.length){el.innerHTML='<div class="empty">还没有上传素材</div>';return}
+  el.innerHTML=arr.map(function(a){
+    var th=a.type==='image'?'<img class="thumb" src="'+a.content+'" alt="">':'<div class="thumb" style="display:grid;place-items:center;color:var(--gold400)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>';
+    return '<div class="asset">'+th+'<div class="an">'+esc(a.name)+'</div><div class="am">'+esc(a.size||'')+' · '+esc(a.time||'')+'</div><button class="del" onclick="delAsset(\''+e+'\',\''+a.id+'\')">×</button></div>';
+  }).join('');
+}
+function renderMemories(e){
+  var el=document.getElementById(e+'Mems');if(!el)return;var arr=state.memories[e]||[];
+  if(!arr.length){el.innerHTML='<div class="empty">暂无长期记忆。对话中点「☆ 存入记忆」即可累积。</div>';return}
+  el.innerHTML=arr.map(function(m){return '<div class="mem-item">'+esc(m.text)+'<button class="mdel" onclick="delMemory(\''+e+'\',\''+m.id+'\')">×</button></div>'}).join('');
+}
+function refreshAll(){renderHeader();renderToday();EMPS.forEach(function(e){renderChat(e);renderPending(e);renderAssets(e);renderMemories(e)})}
+
+/* ============ 交互层 ============ */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2200)}
+function jump(e){switchView(e);switchSub(e,'chat')}
+function switchView(v){var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.toggle('on',vs[i].id==='view-'+v);var ts=document.querySelectorAll('#mainTabs .tab,.bottom-nav .bn');for(var j=0;j<ts.length;j++)ts[j].classList.toggle('on',ts[j].getAttribute('data-v')===v);window.scrollTo({top:0,behavior:'smooth'})}
+function switchSub(e,s){var w=document.querySelector('.subtabs[data-emp="'+e+'"]');if(w){var bs=w.querySelectorAll('.subtab');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-s')===s)}var p=document.getElementById('view-'+e),sv=p.querySelectorAll('.subview');for(var j=0;j<sv.length;j++)sv[j].classList.toggle('on',sv[j].id===e+'-'+s)}
+function toggleAcc(el){el.parentNode.classList.toggle('open')}
+function fillQuick(e,text){document.getElementById(e+'Input').value=text;document.getElementById(e+'Input').focus()}
+function addTodo(){var t=document.getElementById('ntTitle').value.trim();if(!t){toast('请输入事项内容');return}state.todos.push({id:uid(),title:t,from:document.getElementById('ntFrom').value,due:document.getElementById('ntDate').value||localDate(0),done:false});document.getElementById('ntTitle').value='';save();refreshAll();toast('已添加')}
+function toggleTodo(id){var t=state.todos.filter(function(x){return x.id===id})[0];if(t)t.done=!t.done;save();refreshAll()}
+function rollToday(id){var t=state.todos.filter(function(x){return x.id===id})[0];if(t)t.due=localDate(0);save();refreshAll();toast('已顺延到今天')}
+function delTodo(id){state.todos=state.todos.filter(function(x){return x.id!==id});save();refreshAll();toast('已删除')}
+
+/* --- 素材 --- */
+var pending={};EMPS.forEach(function(e){pending[e]=[]});
+function triggerUpload(e){document.getElementById(e+'File').click()}
+function handleFiles(e,ev){
+  var files=Array.prototype.slice.call(ev.target.files||[]);if(!files.length)return;
+  var imgs=(state.assets[e]||[]).filter(function(a){return a.type==='image'}).length;
+  files.forEach(function(f){
+    if(f.type.indexOf('image/')===0){
+      if(imgs>=9){toast('图片最多 9 张');return}imgs++;
+      var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){
+        var w=Math.min(800,img.width),h=Math.round(img.height*w/img.width),c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        state.assets[e].push({id:uid(),type:'image',name:f.name,content:c.toDataURL('image/jpeg',.72),size:Math.round(f.size/1024)+'KB',time:localDate(0)});save();refreshAll();toast('图片已加入素材库');
+      };img.src=r.result};r.readAsDataURL(f);
+    }else{
+      if(f.size>300*1024){toast(f.name+' 超过 300KB，请改用文字粘贴');return}
+      var rt=new FileReader();rt.onload=function(){state.assets[e].push({id:uid(),type:'doc',name:f.name,content:String(rt.result).slice(0,30000),size:Math.round(f.size/1024)+'KB',time:localDate(0)});save();refreshAll();toast('文档已加入素材库')};rt.readAsText(f);
+    }
+  });
+  ev.target.value='';
+}
+function delAsset(e,id){state.assets[e]=state.assets[e].filter(function(a){return a.id!==id});pending[e]=pending[e].filter(function(x){return x!==id});save();refreshAll();toast('素材已删除')}
+function togglePending(e,id){var i=pending[e].indexOf(id);if(i>=0)pending[e].splice(i,1);else pending[e].push(id);renderPending(e)}
+
+/* --- 对话 --- */
+function buildRequest(e,text){
+  var p=P[e],parts=[p.system,''];
+  var mem=state.memories[e]||[];
+  if(mem.length){parts.push('【关于晴子的长期记忆 / 风格档案】');mem.forEach(function(m,i){parts.push((i+1)+'. '+m.text)});parts.push('')}
+  var hist=(state.chats[e]||[]).slice(-10);
+  if(hist.length){parts.push('【近期对话上下文】');hist.forEach(function(m){parts.push((m.role==='me'?'晴子':'助手')+'：'+m.text)});parts.push('')}
+  var atts=[];
+  (pending[e]||[]).forEach(function(id){var a=(state.assets[e]||[]).filter(function(x){return x.id===id})[0];if(a)atts.push(a)});
+  if(atts.length){parts.push('【本次附带素材】');atts.forEach(function(a){parts.push('— '+a.name+(a.type==='image'?'（图片，请在 AI 工具中一并上传原图）':'：\n'+a.content))});parts.push('')}
+  parts.push('【晴子这次的问题 / 材料】\n'+text);
+  parts.push('\n请基于以上人设、长期记忆、历史对话与素材，直接给出具体、可落地的回答。');
+  return parts.join('\n');
+}
+function sendMessage(e){
+  var input=document.getElementById(e+'Input'),text=input.value.trim();
+  if(!text&&!(pending[e]||[]).length){toast('请输入内容或选择素材');return}
+  var atts=(pending[e]||[]).map(function(id){return (state.assets[e]||[]).filter(function(x){return x.id===id})[0]}).filter(Boolean).map(function(a){return{id:a.id,name:a.name}});
+  state.chats[e].push({id:uid(),role:'me',text:text||'（见附带素材）',assets:atts,time:nowTime()});input.value='';pending[e]=[];save();
+  var req=buildRequest(e,text||'请根据我上传的素材给出分析');
+  var w=document.getElementById(e+'Work');
+  w.innerHTML='<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#aa8528" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>助手正在处理这条消息</h4>'+
+    '<div class="step">工作台已把<strong>人设 + 长期记忆 + 历史对话 + 素材 + 本次问题</strong>打包成完整提问。复制到你常用的 AI 工具，再把回答粘贴回来——助手就会记住这次对话，下次自动带上。</div>'+
+    '<div class="req" id="'+e+'Req">'+esc(req)+'</div>'+
+    '<button class="btn btn-gold btn-sm" onclick="copyReq(\''+e+'\')">① 复制完整提问到 AI 工具</button>'+
+    '<div style="margin-top:12px;font-size:12.5px;color:var(--text2);font-weight:650">② 把 AI 的回答粘贴到这里</div>'+
+    '<textarea id="'+e+'Reply" placeholder="粘贴助手的回答…"></textarea>'+
+    '<div class="wb-actions"><button class="btn btn-primary btn-sm" onclick="saveReply(\''+e+'\')">保存为助手回答</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById(\''+e+'Work\').style.display=\'none\'">稍后处理</button></div>';
+  w.style.display='block';refreshAll();w.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function copyReq(e){var t=document.getElementById(e+'Req').textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('已复制，去 AI 工具粘贴即可')},function(){fb(t)})}else fb(t)}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败，请手动选择')}document.body.removeChild(a)}
+function saveReply(e){var ta=document.getElementById(e+'Reply'),t=ta.value.trim();if(!t){toast('请先粘贴回答');return}state.chats[e].push({id:uid(),role:'ai',text:t,time:nowTime()});document.getElementById(e+'Work').style.display='none';save();refreshAll();toast('助手回答已存入对话记忆')}
+function toggleStar(e,id){var m=state.chats[e].filter(function(x){return x.id===id})[0];if(!m)return;m.star=!m.star;if(m.star){state.memories[e].push({id:uid(),text:m.text.slice(0,400),time:localDate(0)});toast('已存入长期记忆')}else{state.memories[e]=state.memories[e].filter(function(x){return x.text.slice(0,400)!==m.text.slice(0,400)});toast('已移出长期记忆')}save();refreshAll()}
+function addMemory(e){var i=document.getElementById(e+'MemInput'),t=i.value.trim();if(!t){toast('请输入记忆内容');return}state.memories[e].push({id:uid(),text:t,time:localDate(0)});i.value='';save();refreshAll();toast('已添加')}
+function delMemory(e,id){state.memories[e]=state.memories[e].filter(function(m){return m.id!==id});save();refreshAll();toast('已删除')}
+
+/* --- 数据管理 --- */
+function openModal(){document.getElementById('mask').classList.add('on')}
+function closeModal(){document.getElementById('mask').classList.remove('on')}
+function exportJSON(){var d=JSON.stringify({app:'晴子的工作台',version:2,exportedAt:new Date().toISOString(),data:state},null,2),b=new Blob([d],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='晴子的工作台_备份_'+localDate(0)+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('备份已导出');closeModal()}
+function importJSON(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),d=o.data||o,b=blank();if(!d.todos&&!d.chats)throw 0;b.todos=Array.isArray(d.todos)?d.todos:[];EMPS.forEach(function(e){b.chats[e]=Array.isArray(d.chats&&d.chats[e])?d.chats[e]:[];b.assets[e]=Array.isArray(d.assets&&d.assets[e])?d.assets[e]:[];b.memories[e]=Array.isArray(d.memories&&d.memories[e])?d.memories[e]:[]});state=b;save();refreshAll();toast('导入成功')}catch(err){toast('导入失败：文件格式不正确')}ev.target.value='';closeModal()};r.readAsText(f)}
+function clearDemo(){if(!confirm('确定清空所有示例待办与示例对话吗？'))return;state.todos=state.todos.filter(function(t){return !t.demo});EMPS.forEach(function(e){state.chats[e]=state.chats[e].filter(function(m){return !m.demo});state.memories[e]=state.memories[e].filter(function(m){return !m.demo})});save();refreshAll();closeModal();toast('示例数据已清空')}
+function clearAll(){if(!confirm('⚠️ 将清空全部对话、素材、记忆与待办，不可恢复！建议先导出备份。确定继续吗？'))return;if(!confirm('再次确认：真的要清空所有数据吗？'))return;state=blank();EMPS.forEach(function(e){pending[e]=[]});save();refreshAll();closeModal();toast('已清空全部数据')}
+
+
+/* ===== 素材预置：测评/简历/课程内容写入长期记忆（自动带入每次对话） ===== */
+var PREFILL_VER=3;
+function applyPrefill(){
+  if(state.prefillVer>=PREFILL_VER)return;
+  var pre={
+    life:[
+      '测评画像：MBTI 2026最新ESTJ-AC（旧简历ISTJ）；DISC D12/I2/S9/C17（高C高D、极低I）；盖洛普TOP10 行动/学习/交往/专注/责任/纪律/前瞻/成就/思维/自信。',
+      '基本信息：晴子，1990年1月6日生，35+职场妈妈，已工作11年；房贷余额约70万，计划2026年底再还款20万。',
+      'FDE潜力测评（大辰教育）：指数68，复合领航型；业务洞察69/流程分析63/AI技术应用69/沟通交付75；Seller40%/Builder60%；优势是业务理解+AI应用基础，需补足完整项目交付经验。',
+      '大辰职业发展测评总分59：自我发展14最强、岗位技能12、底层能力11、人际资源11、行业发展10最弱。',
+      '职业履历：10年B端，尚睿通→创联教育→弘成科技（乙方售前与客户成功）→阳光保险阳光大学堂（甲方项目经理，2022.11至今）。',
+      '四版简历对应四个方向：PX培训负责人、PX-AI培训人才发展、SQ售前咨询经理/解决方案、KH客户成功（2026.6）。',
+      '关键成果：京东千寻学堂两获博奥奖；客户旅程规划获《培训》杂志2024精品课程奖；AI数字员工与AI学习圈满意度100%、NPS68.75；售前转化率提升5-10%，转介绍10-15%。'
+    ],
+    coach:[
+      '已系统学习大辰教育《职业发展教练》课程：城市行业判断、岗位企业选择、能力迁移金字塔、优势驱动五步法、教练沟通边界、教练IP人货场。',
+      '选择逻辑：先定城市→再选行业→锁定岗位→匹配企业；优先快速发展期赛道与第二类岗位（核心业务+核心岗位）。',
+      '教练沟通：90分钟标准流程；先存钱再取款；4W提问少用为什么；一次只解决一个问题。战略思维强者易忽略建立信任——这是我的重点盲区。',
+      '教练IP：行业型/人群型/方法型三种人设；经历价值4步法；单次咨询99-1000元、测评诊断2.99-99元做引流。'
+    ],
+    eff:[],media:[
+      '公众号「晴子知行记」：培训人/AI实践者/职业发展教练，赋能个体与组织共同进化，用AI重新定义人才培养的效率与边界，已有24篇原创。',
+      '小红书与微信视频号定位尚未明确，目前主要记录个人工作与生活——需要助手一起梳理。',
+      '晴子是国家认证视觉记录师与引导师，可把视觉化表达融入内容风格。'
+    ]
+  };
+  EMPS.forEach(function(e){
+    (pre[e]||[]).forEach(function(t){
+      var has=(state.memories[e]||[]).some(function(m){return m.text===t});
+      if(!has)state.memories[e].push({id:uid(),text:t,time:localDate(0)});
+    });
+  });
+  state.prefillVer=PREFILL_VER;
+  save();
+}
+
+
+/* ===== 安卓移动端：虚拟键盘与视口适配 ===== */
+function setupAndroid(){
+  var body=document.body;
+  // 监听可视视口变化，区分地址栏收缩与键盘弹起
+  if(window.visualViewport){
+    var vv=window.visualViewport;
+    var onVV=function(){
+      var kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+      body.style.setProperty('--kb-h',(kb>120?kb:0)+'px');
+      if(kb>120)body.classList.add('kb-open');
+      else body.classList.remove('kb-open');
+    };
+    vv.addEventListener('resize',onVV);
+    vv.addEventListener('scroll',onVV);
+  }
+  // 输入框聚焦时上移并收起底栏，失焦后恢复
+  document.addEventListener('focusin',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT')){
+      body.classList.add('kb-open');
+      setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(err){}},260);
+    }
+  });
+  document.addEventListener('focusout',function(){
+    setTimeout(function(){
+      var a=document.activeElement;
+      if(!a||(a.tagName!=='TEXTAREA'&&a.tagName!=='INPUT'))body.classList.remove('kb-open');
+    },180);
+  });
+  // 横竖屏切换后重算
+  window.addEventListener('orientationchange',function(){setTimeout(function(){body.classList.remove('kb-open')},400)});
+}
+
+/* ===== 初始化（固定顺序） ===== */
+document.addEventListener('DOMContentLoaded',function(){
+  setupAndroid();load();applyPrefill();buildEmpViews();
+  EMPS.forEach(function(e){renderKb(e);renderQuick(e);document.getElementById('ntDate')&&(document.getElementById('ntDate').value=localDate(0))});
+  document.getElementById('ntDate').value=localDate(0);
+  refreshAll();
+});
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
