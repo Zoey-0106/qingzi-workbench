@@ -607,8 +607,8 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
     <div class="ai-field">
       <label>服务商</label>
       <select id="aiProvider" onchange="onProviderChange()">
-        <option value="dashscope">阿里百炼（推荐 · 免费额度）</option>
-        <option value="siliconflow">硅基流动（部分模型免费）</option>
+        <option value="siliconflow">硅基流动（推荐 · 有永久免费模型）</option>
+        <option value="dashscope">阿里百炼（送额度，用完转按量计费）</option>
         <option value="custom">自定义（OpenAI 兼容）</option>
       </select>
     </div>
@@ -625,7 +625,7 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
       <label>模型</label>
       <input id="aiModel" list="aiModelList" placeholder="qwen-plus">
       <datalist id="aiModelList"></datalist>
-      <div class="tip">文字对话推荐 qwen-plus；需要识别图片用 qwen-vl-plus。</div>
+      <div class="tip">硅基流动推荐 <b>Qwen/Qwen2.5-7B-Instruct</b>（永久免费）；阿里百炼用 <b>qwen-plus</b>；需要看图换多模态模型。</div>
     </div>
     <div class="ai-actions">
       <button class="btn btn-ghost btn-sm" onclick="testAI()">测试连接</button>
@@ -846,14 +846,14 @@ function buildRequest(e,text){
 
 /* ==================== AI 引擎：直连大模型 ==================== */
 var AI_STORE='wb_qingzi_ai_cfg';
-var AI={provider:'dashscope',base:'',key:'',model:'qwen-plus'};
+var AI={provider:'siliconflow',base:'https://api.siliconflow.cn/v1',key:'',model:'Qwen/Qwen2.5-7B-Instruct'};
 var AI_PROVIDERS={
   dashscope:{base:'https://dashscope.aliyuncs.com/compatible-mode/v1',models:['qwen-plus','qwen-turbo','qwen-max','qwen-long','qwen-vl-plus','qwen-vl-max']},
   siliconflow:{base:'https://api.siliconflow.cn/v1',models:['Qwen/Qwen2.5-7B-Instruct','Qwen/Qwen2.5-72B-Instruct','deepseek-ai/DeepSeek-V3','Qwen/Qwen2-VL-72B-Instruct']},
   custom:{base:'',models:[]}
 };
 function loadAI(){
-  try{var raw=localStorage.getItem(AI_STORE);if(raw){var o=JSON.parse(raw);AI.provider=o.provider||'dashscope';AI.base=o.base||'';AI.key=o.key||'';AI.model=o.model||'qwen-plus'}}catch(err){}
+  try{var raw=localStorage.getItem(AI_STORE);if(raw){var o=JSON.parse(raw);AI.provider=o.provider||'siliconflow';AI.base=o.base||'';AI.key=o.key||'';AI.model=o.model||'Qwen/Qwen2.5-7B-Instruct'}}catch(err){}
   if(!AI.base&&AI_PROVIDERS[AI.provider])AI.base=AI_PROVIDERS[AI.provider].base;
   renderAIBtn();
 }
@@ -927,7 +927,7 @@ function saveAI(){
   setTimeout(closeAI,700);
 }
 function clearAI(){
-  AI={provider:'dashscope',base:AI_PROVIDERS.dashscope.base,key:'',model:'qwen-plus'};
+  AI={provider:'siliconflow',base:AI_PROVIDERS.siliconflow.base,key:'',model:'Qwen/Qwen2.5-7B-Instruct'};
   persistAI();renderAIBtn();
   document.getElementById('aiKey').value='';
   setAIStatus('ok','已清除 Key，将回到"复制提问"中转模式。');
@@ -1171,5 +1171,5 @@ document.addEventListener('DOMContentLoaded',function(){
   refreshAll();
 });
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=6").catch(function(){})});}</script></body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=7").catch(function(){})});}</script></body>
 </html>
