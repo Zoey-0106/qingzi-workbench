@@ -148,7 +148,7 @@ main{padding:22px 0 40px;position:relative;z-index:1}
 .todo-check{width:22px;height:22px;border:2px solid var(--navy400);border-radius:7px;flex:none;margin-top:2px;
   display:grid;place-items:center;transition:.15s;background:rgba(0,0,0,.4)}
 .todo-check:hover{border-color:var(--gold500)}
-.todo-body{flex:1;min-width:0}
+.todo-body{flex:1;min-width:0;overflow-wrap:anywhere}
 .todo-title{font-weight:620;font-size:13.5px;word-break:break-word;color:#ececec}
 .todo-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5px;font-size:11.5px;color:var(--muted)}
 .todo-meta .pill{background:rgba(255,140,26,.11)!important;color:var(--gold400)!important;
@@ -355,7 +355,10 @@ main{padding:22px 0 40px;position:relative;z-index:1}
   .pgrid{grid-template-columns:1fr}
   .add-row .grow{min-width:100%}
   .add-row select,.add-row input[type=date]{flex:1;min-width:calc(50% - 4px)}
-  .todo-ops{width:100%;justify-content:flex-start;margin-top:8px}
+  .todo-item{flex-wrap:wrap}
+  .todo-body{flex:1 1 calc(100% - 38px);min-width:0;word-break:break-word}
+  .todo-title{white-space:normal;line-height:1.5;overflow-wrap:anywhere}
+  .todo-ops{width:100%;flex:0 0 100%;justify-content:flex-start;margin-top:8px;padding-left:38px}
   .mini-btn{min-height:38px;padding:6px 11px}
   .asset-grid{grid-template-columns:repeat(2,1fr)}
   .msg .bub{max-width:calc(100% - 40px)}
@@ -467,6 +470,17 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
   input,textarea{user-select:text;-webkit-touch-callout:auto}
 }
 
+
+/* 添加到桌面引导按钮 */
+.install-tip{display:none}
+@media(max-width:768px){
+  .install-tip{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(255,140,26,.14),rgba(255,140,26,.05));
+    border:1px solid rgba(255,140,26,.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#ffd199}
+  .install-tip .it-txt{flex:1;line-height:1.5}
+  .install-tip .it-btn{background:linear-gradient(135deg,#ff8c1a,#cc6a00);color:#0a0a0a;border-radius:7px;
+    padding:7px 11px;font-size:11.5px;font-weight:800;white-space:nowrap;min-height:36px}
+}
+
 </style>
 </head>
 <body>
@@ -510,6 +524,7 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
   <main>
     <!-- HOME -->
     <section class="view on" id="view-home">
+      <div class="install-tip" id="installTip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff8c1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><span class="it-txt"><strong>添加到手机桌面</strong><br><span id="installGuide">点浏览器菜单 →「添加到主屏幕」，下次点图标直接打开</span></span><button class="it-btn" onclick="showInstallHelp()">怎么弄？</button></div>
       <div id="backupNotice"></div>
       <div class="card today-card">
         <div class="card-h"><span class="ico-box"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>今天要处理</h3><span class="sub" id="todayCount"></span></div>
@@ -833,6 +848,33 @@ function applyPrefill(){
   save();
 }
 
+
+
+/* ===== 添加到桌面引导 ===== */
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  var g=document.getElementById('installGuide');
+  if(g)g.textContent='本机支持一键安装，点右侧按钮即可生成桌面图标';
+});
+function showInstallHelp(){
+  var ua=navigator.userAgent||'';
+  var isChrome=/Chrome/i.test(ua)&&!/Edg/i.test(ua);
+  var msg;
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){deferredPrompt=null});
+    return;
+  }
+  if(/MicroMessenger/i.test(ua)){
+    msg='你当前在微信里打开。请先点右上角「···」→「在浏览器打开」，再用浏览器菜单添加到主屏幕。';
+  }else if(isChrome){
+    msg='Chrome：点右上角「⋮」菜单 →「添加到主屏幕」/「安装应用」→ 确认，桌面就会出现图标。';
+  }else{
+    msg='请在浏览器菜单里找「添加到主屏幕」或「添加到桌面」。如果没有，建议用 Chrome 打开本链接再操作。';
+  }
+  alert(msg);
+}
 
 /* ===== 安卓移动端：虚拟键盘与视口适配 ===== */
 function setupAndroid(){
