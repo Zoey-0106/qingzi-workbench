@@ -377,6 +377,29 @@ main{padding:22px 0 40px;position:relative;z-index:1}
 }
 
 
+
+/* ==================== AI 引擎设置 ==================== */
+.ai-modal{max-width:540px}
+.ai-field{margin-bottom:13px}
+.ai-field label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px}
+.ai-field input,.ai-field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  background:rgba(0,0,0,.35);color:var(--text);outline:none;min-height:44px;font-size:14px}
+.ai-field input:focus,.ai-field select:focus{border-color:var(--gold500);box-shadow:0 0 0 3px rgba(255,140,26,.1)}
+.ai-field .tip{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+.ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ai-actions .btn{flex:1;min-width:120px}
+.ai-status{margin-top:12px;font-size:12.5px;line-height:1.6;padding:10px 12px;border-radius:9px;display:none}
+.ai-status.ok{display:block;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#8ee9b4}
+.ai-status.err{display:block;background:rgba(255,122,107,.1);border:1px solid rgba(255,122,107,.3);color:#ffa59c}
+.ai-status.wait{display:block;background:rgba(255,140,26,.08);border:1px solid rgba(255,140,26,.25);color:var(--gold300)}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:20px;
+  background:rgba(255,140,26,.12);border:1px solid rgba(255,140,26,.3);color:var(--gold300)}
+.ai-badge.off{background:rgba(140,140,140,.1);border-color:rgba(140,140,140,.28);color:#9a9a9a}
+.ai-badge .bd{width:6px;height:6px;border-radius:50%;background:#4ade80}
+.ai-badge.off .bd{background:#777}
+.typing::after{content:'▋';animation:blink 1s steps(1) infinite;color:var(--gold500)}
+@keyframes blink{50%{opacity:0}}
+
 /* ==================== 安卓手机适配 ==================== */
 :root{color-scheme:dark;--kb-h:0px}
 html{height:100%;overscroll-behavior-y:none}
@@ -496,6 +519,7 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
         <span class="store-badge"><span class="dot"></span>本地存储 · 对话记忆</span>
         <button class="tbtn" onclick="exportJSON()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>导出备份</button>
         <button class="tbtn" onclick="document.getElementById('importFile').click()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9m0 0 4 4m-4-4-4 4M4 5h16"/></svg>导入恢复</button>
+        <button class="tbtn" onclick="openAI()" id="aiBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/><path d="M9 2v2m6-2v2M9 20v2m6-2v2M2 9h2m-2 6h2m16-6h2m-2 6h2"/></svg><span id="aiBtnTxt">AI 引擎</span></button>
         <button class="tbtn danger" onclick="openModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.07A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.07A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.07A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.03A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.07A1.7 1.7 0 0 0 19.4 15z"/></svg>数据管理</button>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
       </div>
@@ -573,6 +597,45 @@ body.kb-open .composer{padding-bottom:calc(14px + var(--kb-h) * .15)}
       <button class="btn btn-ghost" onclick="clearAll()" style="color:var(--danger)">清空全部数据</button>
     </div>
     <button class="btn btn-primary close" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+
+<div class="mask" id="aiMask" onclick="if(event.target===this)closeAI()">
+  <div class="modal ai-modal">
+    <h3>AI 引擎设置</h3>
+    <p class="mdesc">配置后四位助手将<strong>直接回答</strong>，无需复制粘贴。Key 只保存在你本机浏览器，不会上传。</p>
+    <div class="ai-field">
+      <label>服务商</label>
+      <select id="aiProvider" onchange="onProviderChange()">
+        <option value="dashscope">阿里百炼（推荐 · 免费额度）</option>
+        <option value="siliconflow">硅基流动（部分模型免费）</option>
+        <option value="custom">自定义（OpenAI 兼容）</option>
+      </select>
+    </div>
+    <div class="ai-field">
+      <label>API Base URL</label>
+      <input id="aiBase" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1">
+    </div>
+    <div class="ai-field">
+      <label>API Key</label>
+      <input id="aiKey" type="password" placeholder="sk-...">
+      <div class="tip">只存本机 localStorage，导出备份时不会包含。</div>
+    </div>
+    <div class="ai-field">
+      <label>模型</label>
+      <input id="aiModel" list="aiModelList" placeholder="qwen-plus">
+      <datalist id="aiModelList"></datalist>
+      <div class="tip">文字对话推荐 qwen-plus；需要识别图片用 qwen-vl-plus。</div>
+    </div>
+    <div class="ai-actions">
+      <button class="btn btn-ghost btn-sm" onclick="testAI()">测试连接</button>
+      <button class="btn btn-gold btn-sm" onclick="saveAI()">保存并启用</button>
+    </div>
+    <div class="ai-actions">
+      <button class="btn btn-ghost btn-sm" onclick="clearAI()" style="color:var(--danger)">清除 Key</button>
+      <button class="btn btn-primary btn-sm" onclick="closeAI()">关闭</button>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -780,21 +843,212 @@ function buildRequest(e,text){
   parts.push('\n请基于以上人设、长期记忆、历史对话与素材，直接给出具体、可落地的回答。');
   return parts.join('\n');
 }
+
+/* ==================== AI 引擎：直连大模型 ==================== */
+var AI_STORE='wb_qingzi_ai_cfg';
+var AI={provider:'dashscope',base:'',key:'',model:'qwen-plus'};
+var AI_PROVIDERS={
+  dashscope:{base:'https://dashscope.aliyuncs.com/compatible-mode/v1',models:['qwen-plus','qwen-turbo','qwen-max','qwen-long','qwen-vl-plus','qwen-vl-max']},
+  siliconflow:{base:'https://api.siliconflow.cn/v1',models:['Qwen/Qwen2.5-7B-Instruct','Qwen/Qwen2.5-72B-Instruct','deepseek-ai/DeepSeek-V3','Qwen/Qwen2-VL-72B-Instruct']},
+  custom:{base:'',models:[]}
+};
+function loadAI(){
+  try{var raw=localStorage.getItem(AI_STORE);if(raw){var o=JSON.parse(raw);AI.provider=o.provider||'dashscope';AI.base=o.base||'';AI.key=o.key||'';AI.model=o.model||'qwen-plus'}}catch(err){}
+  if(!AI.base&&AI_PROVIDERS[AI.provider])AI.base=AI_PROVIDERS[AI.provider].base;
+  renderAIBtn();
+}
+function persistAI(){try{localStorage.setItem(AI_STORE,JSON.stringify(AI))}catch(err){}}
+function hasAI(){return !!(AI.key&&AI.base&&AI.model)}
+function renderAIBtn(){
+  var t=document.getElementById('aiBtnTxt');
+  if(t)t.textContent=hasAI()?('已连接 · '+AI.model):'AI 引擎';
+  var b=document.getElementById('aiBtn');
+  if(b){b.style.borderColor=hasAI()?'rgba(74,222,128,.45)':'rgba(255,140,26,.26)'}
+}
+function openAI(){
+  document.getElementById('aiProvider').value=AI.provider;
+  document.getElementById('aiBase').value=AI.base;
+  document.getElementById('aiKey').value=AI.key;
+  document.getElementById('aiModel').value=AI.model;
+  onProviderChange(true);
+  document.getElementById('aiStatus').className='ai-status';
+  document.getElementById('aiMask').classList.add('on');
+}
+function closeAI(){document.getElementById('aiMask').classList.remove('on')}
+function onProviderChange(keep){
+  var prov=document.getElementById('aiProvider').value;
+  var cfg=AI_PROVIDERS[prov]||{base:'',models:[]};
+  if(!keep||!document.getElementById('aiBase').value){
+    document.getElementById('aiBase').value=cfg.base;
+  }
+  var dl=document.getElementById('aiModelList');
+  if(dl)dl.innerHTML=(cfg.models||[]).map(function(m){return '<option value="'+m+'">'}).join('');
+  if(!keep&&cfg.models&&cfg.models.length){
+    document.getElementById('aiModel').value=cfg.models[0];
+  }
+}
+function setAIStatus(cls,msg){
+  var el=document.getElementById('aiStatus');
+  el.className='ai-status '+cls;
+  el.textContent=msg;
+}
+function collectAICfg(){
+  return {
+    provider:document.getElementById('aiProvider').value,
+    base:document.getElementById('aiBase').value.trim().replace(/\/+$/,''),
+    key:document.getElementById('aiKey').value.trim(),
+    model:document.getElementById('aiModel').value.trim()
+  };
+}
+function testAI(){
+  var c=collectAICfg();
+  if(!c.key||!c.base||!c.model){setAIStatus('err','请先填写 Base URL、API Key 和模型');return}
+  setAIStatus('wait','正在连接 '+c.model+' …');
+  fetch(c.base+'/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},
+    body:JSON.stringify({model:c.model,messages:[{role:'user',content:'回复两个字：正常'}],max_tokens:20})
+  }).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.slice(0,160))});
+    return r.json();
+  }).then(function(j){
+    var txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    setAIStatus('ok','连接成功！模型回复：'+(txt||'（空）'));
+  }).catch(function(err){
+    setAIStatus('err','连接失败：'+err.message);
+  });
+}
+function saveAI(){
+  var c=collectAICfg();
+  if(!c.key||!c.base||!c.model){setAIStatus('err','请先填写完整信息');return}
+  AI=c;persistAI();renderAIBtn();
+  setAIStatus('ok','已保存。现在可以直接向助手提问了。');
+  toast('AI 引擎已启用');
+  setTimeout(closeAI,700);
+}
+function clearAI(){
+  AI={provider:'dashscope',base:AI_PROVIDERS.dashscope.base,key:'',model:'qwen-plus'};
+  persistAI();renderAIBtn();
+  document.getElementById('aiKey').value='';
+  setAIStatus('ok','已清除 Key，将回到"复制提问"中转模式。');
+  toast('已清除 Key');
+}
+function isVLModel(m){return /vl|vision|4v/i.test(m||'')}
+
+/* 组装 messages（system + 记忆 + 历史 + 素材） */
+function buildMessages(e,text,atts){
+  var msgs=[{role:'system',content:P[e].system}];
+  var mem=state.memories[e]||[];
+  if(mem.length){
+    msgs.push({role:'system',content:'【关于晴子的长期记忆 / 风格档案】\n'+mem.map(function(m,i){return (i+1)+'. '+m.text}).join('\n')});
+  }
+  var hist=(state.chats[e]||[]).slice(-11,-1);
+  hist.forEach(function(m){msgs.push({role:m.role==='me'?'user':'assistant',content:m.text})});
+  var imgs=[],texts=[];
+  (atts||[]).forEach(function(a){
+    if(a.type==='image')imgs.push(a);
+    else texts.push('—— 素材《'+a.name+'》——\n'+a.content);
+  });
+  var base=text+(texts.length?'\n\n'+texts.join('\n\n'):'');
+  var content;
+  if(imgs.length&&isVLModel(AI.model)){
+    content=[{type:'text',text:base}];
+    imgs.forEach(function(a){content.push({type:'image_url',image_url:{url:a.content}})});
+  }else{
+    if(imgs.length)base+='\n\n（本次附带 '+imgs.length+' 张图片，当前模型不支持读图；如需识别请把模型换成 qwen-vl-plus）';
+    content=base;
+  }
+  msgs.push({role:'user',content:content});
+  return msgs;
+}
+
+/* 流式直连 */
+function askAI(e,text,atts){
+  var msgs=buildMessages(e,text,atts);
+  var el=document.getElementById(e+'Msgs');
+  var sid='stream_'+e;
+  el.insertAdjacentHTML('beforeend','<div class="msg ai" id="'+sid+'"><div class="av">'+P[e].name.charAt(0)+'</div><div><div class="bub typing" id="'+sid+'_b"></div><div class="meta">正在思考…</div></div></div>');
+  el.scrollTop=el.scrollHeight;
+  var buf='',full='',done=false;
+  fetch(AI.base+'/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI.key},
+    body:JSON.stringify({model:AI.model,messages:msgs,stream:true,temperature:0.7})
+  }).then(function(res){
+    if(!res.ok){
+      return res.text().then(function(t){throw new Error('HTTP '+res.status+' '+(t||'').slice(0,200))});
+    }
+    var reader=res.body.getReader();
+    var dec=new TextDecoder('utf-8');
+    function pump(){
+      return reader.read().then(function(r){
+        if(r.done){finish(true);return}
+        buf+=dec.decode(r.value,{stream:true});
+        var lines=buf.split('\n');
+        buf=lines.pop();
+        lines.forEach(function(line){
+          line=line.trim();
+          if(!line||line.indexOf('data:')!==0)return;
+          var payload=line.slice(5).trim();
+          if(payload==='[DONE]')return;
+          try{
+            var j=JSON.parse(payload);
+            var d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+            if(d){
+              full+=d;
+              var b=document.getElementById(sid+'_b');
+              if(b){b.textContent=full;el.scrollTop=el.scrollHeight;}
+            }
+          }catch(err){}
+        });
+        return pump();
+      });
+    }
+    return pump();
+  }).catch(function(err){
+    finish(false,err.message);
+  });
+
+  function finish(ok,errMsg){
+    if(done)return;done=true;
+    var node=document.getElementById(sid);
+    if(node)node.remove();
+    if(ok&&full.trim()){
+      state.chats[e].push({id:uid(),role:'ai',text:full,time:nowTime()});
+      save();renderChat(e);
+    }else{
+      renderChat(e);
+      toast('AI 调用失败：'+(errMsg||'未知错误')+'，已保留中转模式');
+      openAI();
+    }
+  }
+}
+
 function sendMessage(e){
   var input=document.getElementById(e+'Input'),text=input.value.trim();
   if(!text&&!(pending[e]||[]).length){toast('请输入内容或选择素材');return}
-  var atts=(pending[e]||[]).map(function(id){return (state.assets[e]||[]).filter(function(x){return x.id===id})[0]}).filter(Boolean).map(function(a){return{id:a.id,name:a.name}});
-  state.chats[e].push({id:uid(),role:'me',text:text||'（见附带素材）',assets:atts,time:nowTime()});input.value='';pending[e]=[];save();
+  var fullAtts=(pending[e]||[]).map(function(id){return (state.assets[e]||[]).filter(function(x){return x.id===id})[0]}).filter(Boolean);
+  var atts=fullAtts.map(function(a){return{id:a.id,name:a.name}});
+  state.chats[e].push({id:uid(),role:'me',text:text||'（见附带素材）',assets:atts,time:nowTime()});
+  input.value='';pending[e]=[];save();
+  renderChat(e);
+  // 已配置 AI → 直接回答
+  if(hasAI()){
+    document.getElementById(e+'Work').style.display='none';
+    askAI(e,text||'请根据我上传的素材给出分析',fullAtts);
+    return;
+  }
+  // 未配置 → 保留中转模式
   var req=buildRequest(e,text||'请根据我上传的素材给出分析');
   var w=document.getElementById(e+'Work');
-  w.innerHTML='<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#aa8528" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>助手正在处理这条消息</h4>'+
-    '<div class="step">工作台已把<strong>人设 + 长期记忆 + 历史对话 + 素材 + 本次问题</strong>打包成完整提问。复制到你常用的 AI 工具，再把回答粘贴回来——助手就会记住这次对话，下次自动带上。</div>'+
+  w.innerHTML='<h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff8c1a" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>助手正在处理这条消息</h4>'+
+    '<div class="step">工作台已把<strong>人设 + 长期记忆 + 历史对话 + 素材 + 本次问题</strong>打包成完整提问。复制到你常用的 AI 工具，再把回答粘贴回来——助手就会记住这次对话，下次自动带上。<br><br><strong style="color:var(--gold300)">想让它直接回答？点右上角「AI 引擎」配置一次即可。</strong></div>'+
     '<div class="req" id="'+e+'Req">'+esc(req)+'</div>'+
     '<button class="btn btn-gold btn-sm" onclick="copyReq(\''+e+'\')">① 复制完整提问到 AI 工具</button>'+
     '<div style="margin-top:12px;font-size:12.5px;color:var(--text2);font-weight:650">② 把 AI 的回答粘贴到这里</div>'+
     '<textarea id="'+e+'Reply" placeholder="粘贴助手的回答…"></textarea>'+
     '<div class="wb-actions"><button class="btn btn-primary btn-sm" onclick="saveReply(\''+e+'\')">保存为助手回答</button><button class="btn btn-ghost btn-sm" onclick="document.getElementById(\''+e+'Work\').style.display=\'none\'">稍后处理</button></div>';
-  w.style.display='block';refreshAll();w.scrollIntoView({behavior:'smooth',block:'nearest'});
+  w.style.display='block';w.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function copyReq(e){var t=document.getElementById(e+'Req').textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('已复制，去 AI 工具粘贴即可')},function(){fb(t)})}else fb(t)}
 function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('已复制')}catch(e){toast('复制失败，请手动选择')}document.body.removeChild(a)}
@@ -911,34 +1165,11 @@ function setupAndroid(){
 
 /* ===== 初始化（固定顺序） ===== */
 document.addEventListener('DOMContentLoaded',function(){
-  setupAndroid();load();applyPrefill();buildEmpViews();
+  setupAndroid();loadAI();load();applyPrefill();buildEmpViews();
   EMPS.forEach(function(e){renderKb(e);renderQuick(e);document.getElementById('ntDate')&&(document.getElementById('ntDate').value=localDate(0))});
   document.getElementById('ntDate').value=localDate(0);
   refreshAll();
 });
 </script>
-
-
-
-<script>
-// 强制清理旧版 Service Worker 缓存（版本号 = 页面构建号）
-(function(){
-  var VER='qingzi-workbench-v5';
-  if(!('serviceWorker' in navigator))return;
-  navigator.serviceWorker.getRegistrations().then(function(regs){
-    regs.forEach(function(r){r.unregister()});
-    if(window.caches){
-      caches.keys().then(function(keys){
-        Promise.all(keys.filter(function(k){return k.indexOf('qingzi-workbench')===0&&k!==VER})
-          .map(function(k){return caches.delete(k)}));
-      });
-    }
-    // 清完后重新注册（带查询参数绕过 CDN 缓存）
-    setTimeout(function(){
-      navigator.serviceWorker.register('./sw.js?bust='+VER).catch(function(){});
-    },300);
-  });
-})();
-</script>
-</body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=6").catch(function(){})});}</script></body>
 </html>
