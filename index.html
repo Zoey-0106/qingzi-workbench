@@ -918,12 +918,27 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 
+
+
 <script>
-if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+// 强制清理旧版 Service Worker 缓存（版本号 = 页面构建号）
+(function(){
+  var VER='qingzi-workbench-v5';
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.getRegistrations().then(function(regs){
+    regs.forEach(function(r){r.unregister()});
+    if(window.caches){
+      caches.keys().then(function(keys){
+        Promise.all(keys.filter(function(k){return k.indexOf('qingzi-workbench')===0&&k!==VER})
+          .map(function(k){return caches.delete(k)}));
+      });
+    }
+    // 清完后重新注册（带查询参数绕过 CDN 缓存）
+    setTimeout(function(){
+      navigator.serviceWorker.register('./sw.js?bust='+VER).catch(function(){});
+    },300);
   });
-}
+})();
 </script>
 </body>
 </html>
